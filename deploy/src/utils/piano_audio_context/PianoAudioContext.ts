@@ -31,6 +31,7 @@ export class PianoAudioContext {
     audio_context: AudioContext
     static animation_frame = 0
     static current_note = new LocalStorage('current_note')
+    static current_note_listeners = new Set<(note: number) => void>()
 
     constructor() {
         this.audio_context = new window.AudioContext()
@@ -81,7 +82,15 @@ export class PianoAudioContext {
             }
         }
         PianoAudioContext.current_note.set(next_note.toString())
+        PianoAudioContext.current_note_listeners.forEach(listener => listener(next_note || 0))
         return PianoAudioContext.get_current_note()
+    }
+
+    static subscribe_current_note = (listener: (note: number) => void) => {
+        PianoAudioContext.current_note_listeners.add(listener)
+        return () => {
+            PianoAudioContext.current_note_listeners.delete(listener)
+        }
     }
 
     static cancel_animation_frame = () => {

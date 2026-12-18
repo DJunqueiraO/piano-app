@@ -107,34 +107,47 @@ export function MidiPlayer(props: MidiPlayerProps) {
         className='UploadButton'
         dangerouslySetInnerHTML={{__html: strings.en.upload}}
         htmlFor="InputFile"/>
-      <Button
-        dangerouslySetInnerHTML={{__html: strings.en.download}}
-        className='DownloadButton'
-        onClick={on_download_tab}/>
-      <MidiPlayerInput 
+      <div className='MidiTransport' role='group' aria-label='MIDI playback controls'>
+        {
+          play_modes.map((mode: PlayMode, index: number) => (
+            <PlayModeButton
+              dangerouslySetInnerHTML={{__html: mode.inner_html}}
+              key={index}
+              aria-label={mode.name}
+              title={mode.name}
+              selected={(props.play_mode.get()?.name || '') === mode.name}
+              onClick={() => play_mode_o_click(mode)}/>
+          ))
+        }
+      </div>
+      <div className='MidiTimeline'>
+        <CurrentNoteInput
+          {...props}
+          aria-label='MIDI playback position'/>
+        <div className='MidiStepReadout'>
+          <span className='MidiStepLabel'>STEP</span>
+          <CurrentNoteInput
+            {...props}
+            type='number'/>
+        </div>
+      </div>
+      <MidiPlayerInput
         step={0.1}
         min={0}
         max={9}
         state={props.velocity}>
         <Span>×</Span>
       </MidiPlayerInput>
-      <CurrentNoteInput
-        {...props}/>
-      <CurrentNoteInput
-        {...props}
-        type='number'
-        />
-      {file_name && <Span className='MidiFileName' title={file_name}>{file_name}</Span>}
-      {file_error && <Span className='MidiFileError' role='alert'>{file_error}</Span>}
-      {
-        play_modes.map((mode: PlayMode, index: number) => (
-          <PlayModeButton
-            dangerouslySetInnerHTML={{__html: mode.inner_html}}
-            key={index}
-            selected={(props.play_mode.get()?.name || '') === mode.name}
-            onClick={() => play_mode_o_click(mode)}/>
-        ))
-      }
+      <Button
+        dangerouslySetInnerHTML={{__html: strings.en.download}}
+        className='DownloadButton'
+        onClick={on_download_tab}/>
+      {(file_name || file_error) && (
+        <div className='MidiFileInfo' aria-live='polite'>
+          {file_name && <Span className='MidiFileName' title={file_name}>{file_name}</Span>}
+          {file_error && <Span className='MidiFileError' role='alert'>{file_error}</Span>}
+        </div>
+      )}
   </Div>
   )
 }
