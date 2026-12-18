@@ -97,7 +97,9 @@
   border-radius: .5rem;
   color: var(--muted);
   background: var(--control);
-  font-size: .75rem;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: .72rem;
+  letter-spacing: .04em;
 }
 
 .MidiPlayer .MidiPlayerInputDiv::before {
@@ -112,6 +114,19 @@
   color: var(--text);
   background: var(--surface);
   font-size: .8rem;
+}
+
+.MidiPlayer .MidiPlayerInputDiv .SevenSegmentInput {
+  width: 3.2rem;
+}
+
+.MidiPlayer .MidiPlayerInputDiv > .Span {
+  margin: 0;
+  color: var(--muted);
+  background: transparent;
+  font-family: inherit;
+  font-size: .8rem;
+  font-weight: 600;
 }
 
 .MidiPlayer .MidiFileName,

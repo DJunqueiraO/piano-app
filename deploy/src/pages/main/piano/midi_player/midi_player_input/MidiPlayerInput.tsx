@@ -1,9 +1,9 @@
 import { 
   Div, 
-  Input, 
   MinusButton, 
   PlusButton
 } from "../../../../../components/Components"
+import { SevenSegmentInput } from "../../../../../components/seven_segment_input/SevenSegmentInput"
 import { PianoAudioContext } from "../../../../../utils/piano_audio_context/PianoAudioContext"
 import { UseStateObject } from "../../../../../utils/Utils"
 
@@ -23,7 +23,7 @@ export function MidiPlayerInput(props: MidiPlayerInputProps) {
   return (
     <Div className='MidiPlayerInputDiv'>
       {props.children}
-      <Input
+      <SevenSegmentInput
         step={props.step}
         value={props.state.get() || 0}
         onChange={event => {

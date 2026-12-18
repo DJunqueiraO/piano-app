@@ -66,13 +66,27 @@
 .Tools .ToolInput {
   display: grid;
   gap: .35rem;
-  color: var(--muted);
+  color: var(--text);
   background: transparent;
-  font-size: .75rem;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: .72rem;
+  letter-spacing: .045em;
+  text-transform: uppercase;
 }
 
-.Tools .ToolInput span {
+.Tools .ToolInput > .Span {
   margin: 0;
+  color: var(--muted);
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.Tools .SevenSegmentInput {
+  width: 100%;
 }
 
 .Tools .Tools-GridLine {

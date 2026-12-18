@@ -116,7 +116,7 @@ export function MidiPlayer(props: MidiPlayerProps) {
         min={0}
         max={9}
         state={props.velocity}>
-        <Span>x</Span>
+        <Span>×</Span>
       </MidiPlayerInput>
       <CurrentNoteInput
         {...props}/>
