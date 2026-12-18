@@ -18,6 +18,16 @@ const is_numpad_chord_key = (event: KeyboardEvent | React.KeyboardEvent) => (
     (event.getModifierState('NumLock') || /^[1-9]$/.test(event.key))
 )
 
+const blocks_piano_keyboard = (target: EventTarget | null, code: string) => {
+    if (target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement) {
+        return true
+    }
+    if (!(target instanceof HTMLInputElement)) {
+        return false
+    }
+    return target.type !== 'checkbox' || code === 'Space'
+}
+
 export function Piano(props: PianoProps) {
 
     const audio_context = useStateAsObject(new PianoAudioContext())
@@ -53,13 +63,7 @@ export function Piano(props: PianoProps) {
     }
 
     const onKeyDown = function(event: KeyboardEvent) {
-        if (
-            event.target instanceof HTMLInputElement ||
-            event.target instanceof HTMLSelectElement ||
-            event.target instanceof HTMLTextAreaElement
-        ) {
-            return
-        }
+        if (blocks_piano_keyboard(event.target, event.code)) return
         if (is_keyboard_layout && is_numpad_chord_key(event)) {
             return
         }
@@ -174,7 +178,7 @@ export function Piano(props: PianoProps) {
     useEffect(() => {
         const on_numpad_key_down = (event: KeyboardEvent) => {
             if (!is_keyboard_layout || !is_numpad_chord_key(event)) return
-            if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return
+            if (blocks_piano_keyboard(event.target, event.code)) return
             event.preventDefault()
             if (event.repeat) return
             const interval = Number(event.code.slice(-1))
