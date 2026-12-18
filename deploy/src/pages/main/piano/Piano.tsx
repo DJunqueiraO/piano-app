@@ -1,17 +1,17 @@
 import { 
     AnimateKeyButton,
-    ClearButtons,
-    useStateAsObject
+    ClearButtons
 } from '../../../utils/Utils'
 import { KeyButton, Grid, KeyButtonProps, GridProps } from '../../../components/Components'
 import './Piano.css'
-import { useEffect, useRef, useState } from 'react'
-import { Note, KeyboardProps, PlayMode } from '../../../models/Models'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Note, KeyboardProps } from '../../../models/Models'
 import { PianoAudioContext } from '../../../utils/piano_audio_context/PianoAudioContext'
 import { Keyboards } from '../../../keyboards/Keyboards'
-import { play_modes } from '../../../assets/Assets'
 
-export type PianoProps = KeyboardProps & GridProps
+export type PianoProps = KeyboardProps & GridProps & {
+    player_muted?: {get: () => boolean | undefined}
+}
 
 const is_numpad_chord_key = (event: KeyboardEvent | React.KeyboardEvent) => (
     /^Numpad[1-9]$/.test(event.code) &&
@@ -30,7 +30,9 @@ const blocks_piano_keyboard = (target: EventTarget | null, code: string) => {
 
 export function Piano(props: PianoProps) {
 
-    const audio_context = useStateAsObject(new PianoAudioContext())
+    const [audio_context] = useState(() => new PianoAudioContext())
+    const props_ref = useRef(props)
+    props_ref.current = props
     const [chord_intervals, set_chord_intervals] = useState<number[]>([])
     const held_notes = useRef(new Map<string, {
         voices: Array<() => void>
@@ -40,27 +42,29 @@ export function Piano(props: PianoProps) {
     const selected_keyboard = props.keyboard.get() || ''
     const is_keyboard_layout = selected_keyboard.startsWith('Keyboard')
 
-    const refresh = () => {
+    const refresh = useCallback(() => {
+        const current_props = props_ref.current
         PianoAudioContext.cancel_animation_frame()
-        if((props.play_mode.get()?.name || '') === 'play') {
-            audio_context.get()?.auto_play(props)
+        const mode = current_props.play_mode.get()?.name || ''
+        if(mode === 'play') {
+            audio_context.auto_play(
+                current_props,
+                () => props_ref.current,
+                () => Boolean(props_ref.current.player_muted?.get())
+            )
         } 
-        if(
-            (props.play_mode.get()?.name || '') === 'pause' || 
-            (props.play_mode.get()?.name || '') === 'next' || 
-            (props.play_mode.get()?.name || '') === 'back'
-        ) {
-            audio_context.get()?.wait({props})
+        if(mode === 'pause' || mode === 'next' || mode === 'back') {
+            audio_context.wait({props: current_props})
         }
-        if((props.play_mode.get()?.name || '') === 'mute') {
-            audio_context.get()?.wait(
+        if(mode === 'mute') {
+            audio_context.wait(
                 {
-                    props: props,
+                    props: current_props,
                     muted: true
                 }
             )
         }
-    }
+    }, [audio_context])
 
     const onKeyDown = function(event: KeyboardEvent) {
         if (blocks_piano_keyboard(event.target, event.code)) return
@@ -89,35 +93,6 @@ export function Piano(props: PianoProps) {
             )
         }
 
-        if(
-            (props.play_mode.get()?.name || '') === 'pause' ||
-            (props.play_mode.get()?.name || '') === 'stop'
-        ) {
-            return
-        }
-
-        const current_tab_keys = audio_context.get()?.wait(
-            {
-                props: props,
-                muted: true
-            }
-        )
-
-        if (current_tab_keys?.some(
-            current_tab_key => (
-                current_tab_key === event.code || 
-                current_tab_key === event.key
-            )
-        )) {
-            PianoAudioContext.increment_current_note(props?.play_notes?.get())
-            props.play_mode.set(
-                {
-                    ...props.play_mode.get() || new PlayMode(play_modes[0]), 
-                    current_note: PianoAudioContext.get_current_note()
-                }
-            )
-            ClearButtons({keyboard: props.keyboard.get()})
-        }
     }
 
 
@@ -127,14 +102,14 @@ export function Piano(props: PianoProps) {
         held_key_label = held_key
     ) => {
         const voices: Array<() => void> = []
-        const release = audio_context.get()?.play(
+        const release = audio_context.play(
             Note.get_frequency(noteNumber),
             props,
             held_key !== undefined
         )
         if (release) voices.push(release)
         chord_intervals.forEach(interval => {
-            const chord_release = audio_context.get()?.play(
+            const chord_release = audio_context.play(
                 Note.get_frequency(noteNumber + interval),
                 props,
                 held_key !== undefined
@@ -169,7 +144,15 @@ export function Piano(props: PianoProps) {
         Array.from(held_notes.current.keys()).forEach(release_held_note)
     }
 
-    useEffect(refresh)
+    const playback_mode_name = props.play_mode.get()?.name
+    const playback_mode_note = props.play_mode.get()?.current_note
+    const playback_notes = props.play_notes?.get()
+    useEffect(refresh, [
+        refresh,
+        playback_mode_name,
+        playback_mode_note,
+        playback_notes
+    ])
 
     useEffect(() => {
         document.querySelector<HTMLButtonElement>('.Piano .KeyButton')?.focus({preventScroll: true})
@@ -257,6 +240,7 @@ export function Piano(props: PianoProps) {
                                         }
                                         {...key_button_props}
                                         id={`KeyButton_${index} ${key_button_props.children}`}
+                                        data-note-pitch={noteTone}
                                         className={on_class_name()}
                                         children={on_children()}
                                         onClick={

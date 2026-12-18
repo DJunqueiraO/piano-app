@@ -23,7 +23,10 @@ export function CurrentNoteInput(props: CurrentNoteInputProps) {
       PianoAudioContext.cancel_animation_frame()
       PianoAudioContext.set_current_note(next_note)
       ClearButtons({keyboard: props.keyboard.get()})
-      props.play_mode.set(new PlayMode(play_modes.find(mode => mode.name === props.play_mode.get()?.name)))
+      props.play_mode.set({
+        ...new PlayMode(play_modes.find(mode => mode.name === props.play_mode.get()?.name)),
+        current_note: next_note
+      })
     },
     className: `CurrentNoteInput ${props.className || ''}`
   }

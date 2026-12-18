@@ -29,12 +29,33 @@ export type WaitProps = {
 export class PianoAudioContext {
 
     audio_context: AudioContext
+    static audio_contexts = new Set<AudioContext>()
+    static pending_resumes = new WeakMap<AudioContext, Promise<void>>()
     static animation_frame = 0
     static current_note = new LocalStorage('current_note')
     static current_note_listeners = new Set<(note: number) => void>()
 
     constructor() {
         this.audio_context = new window.AudioContext()
+        PianoAudioContext.audio_contexts.add(this.audio_context)
+    }
+
+    static resume_audio_contexts = () => {
+        PianoAudioContext.audio_contexts.forEach(context => {
+            PianoAudioContext.resume_audio_context(context)
+        })
+    }
+
+    static resume_audio_context = (context: AudioContext) => {
+        if (context.state !== 'suspended' || PianoAudioContext.pending_resumes.has(context)) {
+            return
+        }
+        const resume = context.resume()
+            .catch(error => {
+                console.error('Could not resume the audio context.', error)
+            })
+            .finally(() => PianoAudioContext.pending_resumes.delete(context))
+        PianoAudioContext.pending_resumes.set(context, resume)
     }
 
     static get_current_note = () => {
@@ -173,100 +194,72 @@ export class PianoAudioContext {
         return current_tab_keys
     }
 
-    auto_play = (props: KeyboardProps) => {
-        let startTime = performance.now()
-        const play_notes = (
-            (
-                props.play_notes
-                    ?.get()
-                    ?.filter(note => note.type === 'noteOn')
-                    .map(note => ({...note, time: note.time*(1/(props.velocity.get() || 1))}))
-            ) || 
-            []
-        )
-        const play_notes_sliced_down = (
-            play_notes.slice(0, PianoAudioContext.get_current_note())
-        )
-        const play_notes_sliced_up = (
-            play_notes.slice(PianoAudioContext.get_current_note())
-        )
-        const play_notes_in_time_sliced_up: Note[] = (
-            play_notes_sliced_up.map(note => ({...note, time: note.time - play_notes_sliced_up[0].time}))
-        )
-        if(play_notes_in_time_sliced_up) {
-            const playNextNote = (index: number) => {
-                if (PianoAudioContext.get_current_note() >= play_notes.length) {return}
-                PianoAudioContext.set_current_note(index + play_notes_sliced_down.length)
-                const upper = props.upper?.get() || 0
-                if(index >= play_notes_in_time_sliced_up.length) {return}
-                const note = play_notes_in_time_sliced_up[index]
-                const notes = (
-                    play_notes_in_time_sliced_up
-                        .reduce(
-                            (notes: Note[], note: Note) => {
-                                if(
-                                    note === play_notes_in_time_sliced_up[index] ||
-                                    note.time === play_notes_in_time_sliced_up[index].time
-                                ) {
-                                    notes.push(note)
-                                }
-                                return notes
-                            },
-                            []
-                        )
-                        .map(note => ({...note, noteNumber: note.noteNumber - upper}))
-                )
-                if(!note.noteNumber) {return}
-                const keyboard_notes = Keyboards.get(props.keyboard.get()).notes
-                const buttonCodes = (
-                    Object.values(keyboard_notes).length === 0?
-                    notes.map(note => note.noteNumber.toString())
-                    :
-                    Object.keys(keyboard_notes).reduce(
-                        (keys: string[], key: string) => {
-                            if(
-                                notes.some(
-                                    (note: Note) => {
-                                        const keyboard_note = (
-                                            keyboard_notes[key as keyof typeof keyboard_notes]
-                                        )
-                                        return (
-                                            keyboard_note === note.noteNumber.toString()
-                                        )
-                                    }
-                                )
-                            ) {
-                                keys.push(key)
-                            }
-                            return keys
-                        },
-                        []
+    auto_play = (
+        props: KeyboardProps,
+        get_latest_props: () => KeyboardProps = () => props,
+        is_muted: () => boolean = () => false
+    ) => {
+        const play_notes = props.play_notes?.get()?.filter(note => note.type === 'noteOn') || []
+        let index = Math.min(PianoAudioContext.get_current_note(), play_notes.length)
+        const base_time = play_notes[index]?.time || 0
+        let elapsed_midi_time = 0
+        let previous_wall_time = performance.now()
+
+        const play_next_notes = () => {
+            const now = performance.now()
+            const current_props = get_latest_props()
+            const speed = Math.max(current_props.velocity.get() || 1, 0.01)
+            elapsed_midi_time += Math.max(0, now - previous_wall_time) * speed
+            previous_wall_time = now
+
+            while (
+                index < play_notes.length &&
+                play_notes[index].time - base_time <= elapsed_midi_time
+            ) {
+                const group_time = play_notes[index].time
+                const group_start = index
+                PianoAudioContext.set_current_note(group_start)
+                ClearButtons({keyboard: current_props.keyboard.get()})
+
+                const upper = current_props.upper.get() || 0
+                const keyboard_notes = Keyboards.get(current_props.keyboard.get()).notes
+                const mapped_keys = Object.keys(keyboard_notes).map(key => ({
+                    key,
+                    pitch: parseInt(
+                        keyboard_notes[key as keyof typeof keyboard_notes],
+                        10
                     )
-                )
-                ClearButtons({keyboard: props.keyboard.get()})
-                buttonCodes.forEach(buttonCode => {
-                    AnimateKeyButton({code: buttonCode, props: props})
-                })
-                const currentTime = performance.now()
-                const elapsed = currentTime - startTime
-                if (elapsed >= note.time) {
-                    this.play(
-                        Note.get_frequency(note.noteNumber), 
-                        props,
-                        false
-                    )
-                    PianoAudioContext.animation_frame = (
-                        requestAnimationFrame(() => playNextNote(index + 1))
-                    )
-                } else {
-                    PianoAudioContext.animation_frame = (
-                        requestAnimationFrame(() => playNextNote(index))
-                    )
+                }))
+
+                while (index < play_notes.length && play_notes[index].time === group_time) {
+                    const note = play_notes[index]
+                    const grid_pitch = note.noteNumber - upper
+                    const button_codes = mapped_keys.length > 0
+                        ? mapped_keys
+                            .filter(mapped_key => mapped_key.pitch === grid_pitch)
+                            .map(mapped_key => mapped_key.key)
+                        : [grid_pitch.toString()]
+
+                    button_codes.forEach(code => {
+                        AnimateKeyButton({code, props: current_props})
+                    })
+                    if (!is_muted()) {
+                        this.play(Note.get_frequency(note.noteNumber), current_props, false)
+                    }
+                    index += 1
                 }
             }
-            PianoAudioContext.animation_frame = (
-                requestAnimationFrame(() => playNextNote(0))
-            )
+
+            if (index < play_notes.length) {
+                PianoAudioContext.animation_frame = requestAnimationFrame(play_next_notes)
+            } else {
+                PianoAudioContext.set_current_note(play_notes.length)
+                PianoAudioContext.animation_frame = 0
+            }
+        }
+
+        if (index < play_notes.length) {
+            PianoAudioContext.animation_frame = requestAnimationFrame(play_next_notes)
         }
     }
 
@@ -276,6 +269,7 @@ export class PianoAudioContext {
         hold = props.hold.get()
     ): (() => void) | undefined => {
         if (this.audio_context) {
+            PianoAudioContext.resume_audio_context(this.audio_context)
             const instrumentObject = (
                 instruments[props.instrument.get() ?? 0] || {}
             ) as SynthesizedInstrument

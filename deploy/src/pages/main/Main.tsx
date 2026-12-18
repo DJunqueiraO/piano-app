@@ -4,14 +4,37 @@ import './Main.css'
 import { LocalStorage, useStateAsObject } from "../../utils/Utils";
 import { Div } from "../../components/Components";
 import { Tools } from "./piano/tools/Tools";
-import { memo, useEffect, useMemo } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { Note, KeyboardProps, PlayMode } from "../../models/Models";
 import { MidiPlayer } from "./piano/midi_player/MidiPlayer";
 import { KeyboardParameters } from "../../keyboards/Keyboards";
 import { play_modes } from "../../assets/Assets";
 import { PianoAudioContext } from "../../utils/piano_audio_context/PianoAudioContext";
+import { MidiNoteGuide } from "./piano/midi_note_guide/MidiNoteGuide";
 
-export const Main = memo(function Main() {
+type MainProps = {
+    show_note_guide?: boolean
+}
+
+export const Main = memo(function Main({show_note_guide = false}: MainProps) {
+    const active_target_pitches = useRef(new Set<number>())
+    const clear_and_update_targets = useCallback((targets: Map<number, string>) => {
+        const pitches = new Set([...active_target_pitches.current, ...targets.keys()])
+        pitches.forEach(pitch => {
+            document.querySelectorAll<HTMLButtonElement>(
+                `.Piano [data-note-pitch="${pitch}"]`
+            ).forEach(button => {
+                const color = targets.get(pitch)
+                button.classList.toggle('KeyButtonMidiTarget', Boolean(color))
+                if (color) {
+                    button.style.setProperty('--midi-target-color', color)
+                } else {
+                    button.style.removeProperty('--midi-target-color')
+                }
+            })
+        })
+        active_target_pitches.current = new Set(targets.keys())
+    }, [])
 
     const local_storage_keyboard_parameters = useMemo(
         () => new LocalStorage('keyboard_parameters'),
@@ -42,6 +65,7 @@ export const Main = memo(function Main() {
     const play_mode = useStateAsObject<PlayMode>(keyboard_parameters?.play_mode)
     const keyboard = useStateAsObject<string>(keyboard_parameters?.keyboard)
     const velocity = useStateAsObject<number>(keyboard_parameters?.velocity)
+    const player_muted = useStateAsObject<boolean>(false)
 
     const note_props: KeyboardProps = useMemo(
         () => {
@@ -71,6 +95,7 @@ export const Main = memo(function Main() {
             velocity
         ]
     )
+    const midi_notes = play_notes.get() || []
 
     const onKeyDown = (event: KeyboardEvent) => {
         const {key, code, ctrlKey, target, altKey} = event
@@ -85,6 +110,7 @@ export const Main = memo(function Main() {
 
 
         const play = () => {
+            PianoAudioContext.resume_audio_contexts()
             let next_play_mode = (
                 get_keyboard_parameters().play_mode.name === 'play'?
                 'pause'
@@ -162,14 +188,29 @@ export const Main = memo(function Main() {
         [note_props, local_storage_keyboard_parameters]
     )
 
+    useEffect(() => {
+        if (show_note_guide) return
+        clear_and_update_targets(new Map())
+    }, [show_note_guide, clear_and_update_targets])
+
     return (
         <Div 
             className="Main">
             <Tools {...note_props}/>
+            {show_note_guide && (
+                <MidiNoteGuide
+                    notes={midi_notes}
+                    play_mode={play_mode.get() || new PlayMode()}
+                    speed={Math.max(velocity.get() || 1, 0.01)}
+                    upper={upper.get() || 0}
+                    on_targets_change={clear_and_update_targets}/>
+            )}
             <Piano {...note_props}
-                play_notes={play_notes}/>
+                play_notes={play_notes}
+                player_muted={player_muted}/>
             <MidiPlayer {...note_props}
-                play_notes={play_notes}/>
+                play_notes={play_notes}
+                player_muted={player_muted}/>
         </Div>
     )
 })

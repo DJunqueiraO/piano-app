@@ -7,6 +7,7 @@ export function App() {
     localStorage.getItem('piano_theme') === 'light' ? 'light' : 'dark'
   ))
   const [showHelp, setShowHelp] = useState(false)
+  const [game_mode, set_game_mode] = useState(false)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -24,6 +25,12 @@ export function App() {
           </div>
         </div>
         <nav className="HeaderActions" aria-label="App options">
+          <button
+            type="button"
+            aria-pressed={game_mode}
+            onClick={() => set_game_mode(value => !value)}>
+            Game
+          </button>
           <button type="button" onClick={() => setShowHelp(true)}>Help</button>
           <button
             type="button"
@@ -33,7 +40,7 @@ export function App() {
           </button>
         </nav>
       </header>
-      <Main/>
+      <Main show_note_guide={game_mode}/>
       {showHelp && (
         <div className="DialogBackdrop" onClick={() => setShowHelp(false)}>
           <section

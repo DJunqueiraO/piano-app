@@ -111,6 +111,12 @@
   border-color: var(--accent);
 }
 
+.HeaderActions button[aria-pressed='true'] {
+  border-color: var(--accent-strong);
+  color: white;
+  background: var(--accent-strong);
+}
+
 .HeaderActions button:focus-visible,
 .DialogHeading button:focus-visible {
   outline: 2px solid var(--accent);
