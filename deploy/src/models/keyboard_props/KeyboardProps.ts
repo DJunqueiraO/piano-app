@@ -7,6 +7,7 @@ export interface KeyboardProps {
   volume: UseStateObject<number>
   duration: UseStateObject<number>
   sustain: UseStateObject<boolean>
+  hold: UseStateObject<boolean>
   instrument: UseStateObject<number>
   play_mode: UseStateObject<PlayMode>
   keyboard: UseStateObject<string>

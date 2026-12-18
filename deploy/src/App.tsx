@@ -54,6 +54,7 @@ export function App() {
               <p><strong>Chord intervals:</strong> Turn Num Lock on and press Numpad 1–9 to toggle intervals. Turn it off to play the numpad keys as notes; these keys never change Tone.</p>
               <p><strong>Tone:</strong> Change the tone with the Tone control. Use <kbd>Page Up</kbd>/<kbd>Page Down</kbd> for semitones and add <kbd>Alt</kbd> for an octave.</p>
               <p><strong>Sustain:</strong> When on, notes use the editable Duration in seconds. When off, each instrument uses its own default note length.</p>
+              <p><strong>Hold:</strong> When on, a note keeps playing while its computer key or grid button is held, and stops when released. Hold takes priority over Sustain.</p>
               <p><strong>MIDI:</strong> Load a MIDI file to see its notes on the selected instrument layout. Use the player controls to play, pause, seek, or step through notes.</p>
               <p><strong>Layouts:</strong> Keyboard layouts are driven by separate JSON maps. Guitar, DADGBE, and DGDGBD show the corresponding tunings.</p>
               <p><strong>Shortcuts:</strong> <kbd>Space</kbd> plays or pauses; <kbd>Ctrl</kbd> + <kbd>←</kbd>/<kbd>→</kbd> moves between notes.</p>

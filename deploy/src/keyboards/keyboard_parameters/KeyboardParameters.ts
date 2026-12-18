@@ -7,6 +7,7 @@ export class KeyboardParameters {
   volume: number
   duration: number
   sustain: boolean
+  hold: boolean
   instrument: number
   play_mode: PlayMode
   keyboard: string
@@ -20,6 +21,7 @@ export class KeyboardParameters {
     this.volume = props?.volume.get() || 10
     this.duration = props?.duration.get() ?? 1
     this.sustain = props?.sustain.get() ?? false
+    this.hold = props?.hold.get() ?? false
     this.instrument = props?.instrument.get() || 3
     this.play_mode = props?.play_mode.get() || play_modes[1]
     this.keyboard = props?.keyboard.get() || "Guitar"

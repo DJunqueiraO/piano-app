@@ -26,5 +26,6 @@ O build é gerado em `deploy/build` automaticamente a cada inicialização.
 - Em layouts de teclado, com Num Lock ativo, use Numpad 1–9 para alternar intervalos de acordes de 1 a 9 semitons. Com Num Lock desligado, essas teclas tocam as notas mapeadas. Page Up/Page Down continuam sendo atalhos exclusivos para alterar o tom.
 - Selecione formas de onda clássicas ou timbres sintetizados em tempo real por Web Audio: Piano, Electric piano, Marimba, Bell, Flute, Strings, Plucked guitar e Warm pad. Os novos timbres usam harmônicos, filtros e envelopes programáticos; nenhum arquivo de áudio externo é necessário.
 - O controle Sustain mantém uma nota pelo tempo configurado em Duration. Desativado, cada instrumento usa sua duração padrão.
+- Ative Hold para manter a nota enquanto a tecla do computador ou o botão da grade estiver pressionado; ao soltar, a nota termina com o release do instrumento. Hold tem prioridade sobre Sustain.
 - Alterne entre temas claro e escuro; a preferência é salva localmente.
 - Use `Space` para reproduzir/pausar e `Ctrl` + setas para navegar pelas notas do MIDI.

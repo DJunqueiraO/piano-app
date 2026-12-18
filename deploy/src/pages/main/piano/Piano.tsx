@@ -5,7 +5,7 @@ import {
 } from '../../../utils/Utils'
 import { KeyButton, Grid, KeyButtonProps, GridProps } from '../../../components/Components'
 import './Piano.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Note, KeyboardProps, PlayMode } from '../../../models/Models'
 import { PianoAudioContext } from '../../../utils/piano_audio_context/PianoAudioContext'
 import { Keyboards } from '../../../keyboards/Keyboards'
@@ -22,6 +22,11 @@ export function Piano(props: PianoProps) {
 
     const audio_context = useStateAsObject(new PianoAudioContext())
     const [chord_intervals, set_chord_intervals] = useState<number[]>([])
+    const held_notes = useRef(new Map<string, {
+        voices: Array<() => void>
+        code: string
+        key: string
+    }>())
     const selected_keyboard = props.keyboard.get() || ''
     const is_keyboard_layout = selected_keyboard.startsWith('Keyboard')
 
@@ -47,21 +52,37 @@ export function Piano(props: PianoProps) {
         }
     }
 
-    const onKeyDown = function(event: React.KeyboardEvent<HTMLDivElement>) {
-        event.preventDefault()
+    const onKeyDown = function(event: KeyboardEvent) {
+        if (
+            event.target instanceof HTMLInputElement ||
+            event.target instanceof HTMLSelectElement ||
+            event.target instanceof HTMLTextAreaElement
+        ) {
+            return
+        }
         if (is_keyboard_layout && is_numpad_chord_key(event)) {
             return
         }
+        if (props.hold.get() && held_notes.current.has(event.code)) {
+            return
+        }
 
-        ClearButtons({keyboard: props.keyboard.get()})
+        if (!props.hold.get()) {
+            ClearButtons({keyboard: props.keyboard.get()})
+        }
         const button = AnimateKeyButton({code: event.code, key: event.key, props: props})[0]
 
         if(button) {
+            event.preventDefault()
             const notes = Keyboards.get(props.keyboard.get() || Object.values(Keyboards)[0]).notes
             const upper = (props.upper.get() || 0) + (event.altKey? 12 : 0)
             const note = notes[event.code] || notes[event.key]
             const frequency = parseInt(note) + upper
-            key_button_on_click(frequency)
+            key_button_on_click(
+                frequency,
+                props.hold.get() ? event.code : undefined,
+                event.key
+            )
         }
 
         if(
@@ -96,17 +117,52 @@ export function Piano(props: PianoProps) {
     }
 
 
-    const key_button_on_click = (noteNumber: number) => {
-        audio_context.get()?.play(
-            Note.get_frequency(noteNumber), 
-            props
+    const key_button_on_click = (
+        noteNumber: number,
+        held_key?: string,
+        held_key_label = held_key
+    ) => {
+        const voices: Array<() => void> = []
+        const release = audio_context.get()?.play(
+            Note.get_frequency(noteNumber),
+            props,
+            held_key !== undefined
         )
+        if (release) voices.push(release)
         chord_intervals.forEach(interval => {
-            audio_context.get()?.play(
+            const chord_release = audio_context.get()?.play(
                 Note.get_frequency(noteNumber + interval),
-                props
+                props,
+                held_key !== undefined
             )
+            if (chord_release) voices.push(chord_release)
         })
+        if (held_key && voices.length > 0) {
+            held_notes.current.set(held_key, {
+                voices,
+                code: held_key,
+                key: held_key_label || held_key
+            })
+        }
+    }
+
+    const release_held_note = (key: string) => {
+        const held_note = held_notes.current.get(key)
+        held_note?.voices.forEach(release => release())
+        if (held_note) {
+            const buttons = [
+                ...Array.from(document.getElementsByClassName(`KeyButton${held_note.code}`)),
+                ...Array.from(document.getElementsByClassName(`KeyButton${held_note.key}`))
+            ]
+            buttons.forEach(button => {
+                button.classList.remove('KeyButtonActive', 'KeyButtonLastNote')
+            })
+        }
+        held_notes.current.delete(key)
+    }
+
+    const release_all_held_notes = () => {
+        Array.from(held_notes.current.keys()).forEach(release_held_note)
     }
 
     useEffect(refresh)
@@ -133,17 +189,32 @@ export function Piano(props: PianoProps) {
         return () => document.removeEventListener('keydown', on_numpad_key_down)
     }, [is_keyboard_layout])
 
+    useEffect(() => {
+        document.addEventListener('keydown', onKeyDown)
+        return () => document.removeEventListener('keydown', onKeyDown)
+    })
+
+    useEffect(() => {
+        const on_key_up = (event: KeyboardEvent) => release_held_note(event.code || event.key)
+        document.addEventListener('keyup', on_key_up)
+        window.addEventListener('blur', release_all_held_notes)
+        return () => {
+            document.removeEventListener('keyup', on_key_up)
+            window.removeEventListener('blur', release_all_held_notes)
+            release_all_held_notes()
+        }
+    }, [])
+
     return (
         <div className='PianoWorkspace'>
             <Grid
                 {...props}
                 fill_vertically='true'
                 align_columns='true'
-                className='Piano'
-                onKeyDown={onKeyDown}>
+                className='Piano'>
                 {
                     Keyboards.get(props.keyboard.get() || Object.values(Keyboards)[0]).keys?.map(
-                        line => line.map(
+                        (line, rowIndex) => line.map(
                             (key_button_props: KeyButtonProps, index) => {
 
                                 const notes = Keyboards.get(props.keyboard.get() || Object.values(Keyboards)[0]).notes
@@ -185,10 +256,24 @@ export function Piano(props: PianoProps) {
                                         className={on_class_name()}
                                         children={on_children()}
                                         onClick={
-                                            () => {
+                                            (event) => {
+                                                if (props.hold.get() && event.detail > 0) return
                                                 key_button_on_click(noteTone)
                                             }
-                                        }/>
+                                        }
+                                        onPointerDown={event => {
+                                            if (!props.hold.get()) return
+                                            event.preventDefault()
+                                            const held_key = `pointer:${event.pointerId}:${rowIndex}:${index}`
+                                            event.currentTarget.setPointerCapture(event.pointerId)
+                                            key_button_on_click(noteTone, held_key)
+                                        }}
+                                        onPointerUp={event => {
+                                            release_held_note(`pointer:${event.pointerId}:${rowIndex}:${index}`)
+                                        }}
+                                        onPointerCancel={event => {
+                                            release_held_note(`pointer:${event.pointerId}:${rowIndex}:${index}`)
+                                        }}/>
                                 )
                             }
                         )

@@ -156,7 +156,8 @@ export class PianoAudioContext {
         if(!muted) {
             this.play(
                 Note.get_frequency(current_tab_note?.noteNumber), 
-                props
+                props,
+                false
             )
         }
 
@@ -242,7 +243,8 @@ export class PianoAudioContext {
                 if (elapsed >= note.time) {
                     this.play(
                         Note.get_frequency(note.noteNumber), 
-                        props
+                        props,
+                        false
                     )
                     PianoAudioContext.animation_frame = (
                         requestAnimationFrame(() => playNextNote(index + 1))
@@ -261,8 +263,9 @@ export class PianoAudioContext {
 
     play = (
         frequency: number, 
-        props: KeyboardProps
-    ) => {
+        props: KeyboardProps,
+        hold = props.hold.get()
+    ): (() => void) | undefined => {
         if (this.audio_context) {
             const instrumentObject = (
                 instruments[props.instrument.get() ?? 0] || {}
@@ -271,13 +274,13 @@ export class PianoAudioContext {
                 ? Math.max(props.duration.get() || 0, 0.05)
                 : instrumentObject.synthesis?.defaultDuration ?? 0.4
             if (instrumentObject.synthesis) {
-                this.play_synthesized(
+                return this.play_synthesized(
                     frequency,
                     props,
                     instrumentObject.synthesis,
-                    noteDuration
+                    noteDuration,
+                    hold
                 )
-                return
             }
 
             const oscillator = this.audio_context.createOscillator()
@@ -298,20 +301,33 @@ export class PianoAudioContext {
                     this.audio_context.currentTime
                 )
                 const gainNode = this.audio_context.createGain()
-                gainNode.gain.setValueAtTime(
-                    (props.volume.get() || 0) / 100,
-                    this.audio_context.currentTime
-                )
-                gainNode.gain.exponentialRampToValueAtTime(
-                    0.0001,
-                    this.audio_context.currentTime + noteDuration
-                )
+                const now = this.audio_context.currentTime
+                const peak = Math.max((props.volume.get() || 0) / 100, 0.0001)
+                gainNode.gain.setValueAtTime(peak, now)
                 oscillator.connect(gainNode)
                 gainNode.connect(this.audio_context.destination)
-                oscillator.start()
-                oscillator.stop(
-                    this.audio_context.currentTime + noteDuration
-                )
+                oscillator.start(now)
+                if (!hold) {
+                    gainNode.gain.exponentialRampToValueAtTime(
+                        0.0001,
+                        now + noteDuration
+                    )
+                    oscillator.stop(now + noteDuration)
+                    return
+                }
+
+                let released = false
+                return () => {
+                    if (released) return
+                    released = true
+                    const releaseTime = this.audio_context.currentTime
+                    gainNode.gain.cancelAndHoldAtTime(releaseTime)
+                    gainNode.gain.exponentialRampToValueAtTime(
+                        0.0001,
+                        releaseTime + 0.08
+                    )
+                    oscillator.stop(releaseTime + 0.09)
+                }
             }
         }
     }
@@ -320,8 +336,9 @@ export class PianoAudioContext {
         frequency: number,
         props: KeyboardProps,
         instrument: NonNullable<SynthesizedInstrument['synthesis']>,
-        noteDuration: number
-    ) => {
+        noteDuration: number,
+        hold: boolean
+    ): (() => void) | undefined => {
         const context = this.audio_context
         const now = context.currentTime
         const duration = noteDuration
@@ -348,17 +365,20 @@ export class PianoAudioContext {
             Math.max(peak * instrument.sustain, 0.0001),
             decayEnd
         )
-        envelope.gain.setValueAtTime(
-            Math.max(peak * instrument.sustain, 0.0001),
-            releaseTime
-        )
-        envelope.gain.exponentialRampToValueAtTime(0.0001, end)
+        const sustainLevel = Math.max(peak * instrument.sustain, 0.0001)
+        if (hold) {
+            envelope.gain.setValueAtTime(sustainLevel, decayEnd)
+        } else {
+            envelope.gain.setValueAtTime(sustainLevel, releaseTime)
+            envelope.gain.exponentialRampToValueAtTime(0.0001, end)
+        }
 
         filter.connect(envelope)
         envelope.connect(context.destination)
 
         const partials = instrument.partials
         const totalWeight = partials.reduce((sum, weight) => sum + Math.abs(weight), 0) || 1
+        const oscillators: OscillatorNode[] = []
         partials.forEach((weight, index) => {
             const partialFrequency = frequency * (index + 1)
             if (weight === 0 || partialFrequency >= context.sampleRate / 2) return
@@ -371,7 +391,27 @@ export class PianoAudioContext {
             oscillator.connect(partialGain)
             partialGain.connect(filter)
             oscillator.start(now)
-            oscillator.stop(end + 0.01)
+            if (!hold) {
+                oscillator.stop(end + 0.01)
+            } else {
+                oscillators.push(oscillator)
+            }
         })
+
+        if (!hold) return
+        let released = false
+        return () => {
+            if (released) return
+            released = true
+            const releaseTime = context.currentTime
+            envelope.gain.cancelAndHoldAtTime(releaseTime)
+            envelope.gain.exponentialRampToValueAtTime(
+                0.0001,
+                releaseTime + Math.max(instrument.release, 0.03)
+            )
+            oscillators.forEach(oscillator => {
+                oscillator.stop(releaseTime + Math.max(instrument.release, 0.03) + 0.01)
+            })
+        }
     }
 }

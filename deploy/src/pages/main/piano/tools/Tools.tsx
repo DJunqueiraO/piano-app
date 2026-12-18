@@ -49,6 +49,19 @@ export function Tools(props: ToolsProps) {
                         {props.sustain.get() ? 'On' : 'Off'}
                     </span>
                 </label>
+                <label className='Tool ToolSwitch'>
+                    <span className='ToolSwitchLabel'>Hold</span>
+                    <input
+                        type='checkbox'
+                        role='switch'
+                        checked={props.hold.get()}
+                        onChange={event => props.hold.set(event.target.checked)}
+                        aria-label='Hold notes while a key is pressed'/>
+                    <span className='ToolSwitchTrack' aria-hidden='true'/>
+                    <span className='ToolSwitchState'>
+                        {props.hold.get() ? 'On' : 'Off'}
+                    </span>
+                </label>
                 <ToolInput 
                     style={{marginLeft: '.5em'}}
                     className='Tool'
