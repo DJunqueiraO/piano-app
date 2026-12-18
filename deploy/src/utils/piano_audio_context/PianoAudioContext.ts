@@ -196,7 +196,8 @@ export class PianoAudioContext {
 
     auto_play = (
         props: KeyboardProps,
-        get_latest_props: () => KeyboardProps = () => props
+        get_latest_props: () => KeyboardProps = () => props,
+        is_muted: () => boolean = () => false
     ) => {
         const play_notes = props.play_notes?.get()?.filter(note => note.type === 'noteOn') || []
         let index = Math.min(PianoAudioContext.get_current_note(), play_notes.length)
@@ -242,7 +243,9 @@ export class PianoAudioContext {
                     button_codes.forEach(code => {
                         AnimateKeyButton({code, props: current_props})
                     })
-                    this.play(Note.get_frequency(note.noteNumber), current_props, false)
+                    if (!is_muted()) {
+                        this.play(Note.get_frequency(note.noteNumber), current_props, false)
+                    }
                     index += 1
                 }
             }

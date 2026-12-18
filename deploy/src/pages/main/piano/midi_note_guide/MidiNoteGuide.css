@@ -1,0 +1,80 @@
+.MidiNoteGuide {
+  height: 2.65rem;
+  min-height: 2.65rem;
+  overflow: hidden;
+}
+
+.MidiNoteGuideTrack {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: var(--surface);
+}
+
+.MidiNoteGuideTrack::before {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--border);
+  content: '';
+}
+
+.MidiNoteGuideStrike {
+  position: absolute;
+  z-index: 2;
+  top: 12%;
+  bottom: 12%;
+  left: 10%;
+  border-left: 2px solid var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
+  pointer-events: none;
+}
+
+.MidiNoteGuideNotes {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.MidiNoteGuideNote {
+  position: absolute;
+  top: 50%;
+  padding: .15rem .25rem;
+  border: 1px solid var(--note-color);
+  border-radius: .3rem;
+  color: var(--note-color);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  font-size: .68rem;
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px var(--surface);
+  transform: translate(calc(-50% + var(--chord-offset)), -50%);
+}
+
+.Piano .KeyButtonMidiTarget {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--midi-target-color);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 1px var(--midi-target-color);
+}
+
+.Piano .KeyButtonMidiTarget span {
+  color: var(--midi-target-color);
+}
+
+@media (max-width: 35rem) {
+  .MidiNoteGuide {
+    height: 2.35rem;
+    min-height: 2.35rem;
+  }
+
+  .MidiNoteGuideNote {
+    font-size: .6rem;
+  }
+}

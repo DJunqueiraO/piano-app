@@ -95,6 +95,18 @@
   background-color: var(--accent-strong) !important;
 }
 
+.Piano .KeyButtonMidiTarget {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--midi-target-color);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 1px var(--midi-target-color);
+}
+
+.Piano .KeyButtonMidiTarget .KeyButtonNoteSpan {
+  color: var(--midi-target-color);
+}
+
 .Piano .KeyButtonActive,
 .Piano .KeyButton:active {
   color: white !important;

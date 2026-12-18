@@ -10,7 +10,9 @@ import { PianoAudioContext } from '../../../utils/piano_audio_context/PianoAudio
 import { Keyboards } from '../../../keyboards/Keyboards'
 import { play_modes } from '../../../assets/Assets'
 
-export type PianoProps = KeyboardProps & GridProps
+export type PianoProps = KeyboardProps & GridProps & {
+    player_muted?: {get: () => boolean | undefined}
+}
 
 const is_numpad_chord_key = (event: KeyboardEvent | React.KeyboardEvent) => (
     /^Numpad[1-9]$/.test(event.code) &&
@@ -46,7 +48,11 @@ export function Piano(props: PianoProps) {
         PianoAudioContext.cancel_animation_frame()
         const mode = current_props.play_mode.get()?.name || ''
         if(mode === 'play') {
-            audio_context.auto_play(current_props, () => props_ref.current)
+            audio_context.auto_play(
+                current_props,
+                () => props_ref.current,
+                () => Boolean(props_ref.current.player_muted?.get())
+            )
         } 
         if(mode === 'pause' || mode === 'next' || mode === 'back') {
             audio_context.wait({props: current_props})
@@ -264,6 +270,7 @@ export function Piano(props: PianoProps) {
                                         }
                                         {...key_button_props}
                                         id={`KeyButton_${index} ${key_button_props.children}`}
+                                        data-note-pitch={noteTone}
                                         className={on_class_name()}
                                         children={on_children()}
                                         onClick={

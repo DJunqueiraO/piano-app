@@ -9,8 +9,11 @@ import { MidiPlayerInput } from './midi_player_input/MidiPlayerInput'
 import { PianoAudioContext } from '../../../../utils/piano_audio_context/PianoAudioContext'
 import { PlayModeButton } from './play_mode_button/PlayModeButton'
 import { CurrentNoteInput } from './current_note_input/CurrentNoteInput'
+import { UseStateObject } from '../../../../utils/Utils'
 
-type MidiPlayerProps = DivProps & KeyboardProps
+type MidiPlayerProps = DivProps & KeyboardProps & {
+  player_muted: UseStateObject<boolean>
+}
 
 export function MidiPlayer(props: MidiPlayerProps) {
   const [file_name, set_file_name] = useState('')
@@ -115,9 +118,16 @@ export function MidiPlayer(props: MidiPlayerProps) {
               dangerouslySetInnerHTML={{__html: mode.inner_html}}
               key={index}
               aria-label={mode.name}
-              title={mode.name}
-              selected={(props.play_mode.get()?.name || '') === mode.name}
-              onClick={() => play_mode_o_click(mode)}/>
+              title={mode.name === 'mute' ? 'Mute MIDI player' : mode.name}
+              selected={mode.name === 'mute'
+                ? Boolean(props.player_muted.get())
+                : (props.play_mode.get()?.name || '') === mode.name}
+              aria-pressed={mode.name === 'mute'
+                ? Boolean(props.player_muted.get())
+                : undefined}
+              onClick={() => mode.name === 'mute'
+                ? props.player_muted.set(!props.player_muted.get())
+                : play_mode_o_click(mode)}/>
           ))
         }
       </div>
@@ -134,7 +144,7 @@ export function MidiPlayer(props: MidiPlayerProps) {
       </div>
       <MidiPlayerInput
         step={0.1}
-        min={0}
+        min={0.1}
         max={9}
         state={props.velocity}>
         <Span>×</Span>
