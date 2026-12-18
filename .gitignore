@@ -9,6 +9,7 @@
 
 # testing
 /deploy/coverage
+.old
 
 # production
 /deploy/build
