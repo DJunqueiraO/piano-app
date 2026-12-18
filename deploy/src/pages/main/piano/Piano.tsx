@@ -5,12 +5,13 @@ import {
 import { KeyButton, Grid, KeyButtonProps, GridProps } from '../../../components/Components'
 import './Piano.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Note, KeyboardProps } from '../../../models/Models'
+import { Note, KeyboardProps, PlayMode } from '../../../models/Models'
 import { PianoAudioContext } from '../../../utils/piano_audio_context/PianoAudioContext'
 import { Keyboards } from '../../../keyboards/Keyboards'
 
 export type PianoProps = KeyboardProps & GridProps & {
     player_muted?: {get: () => boolean | undefined}
+    game_mode?: boolean
 }
 
 const is_numpad_chord_key = (event: KeyboardEvent | React.KeyboardEvent) => (
@@ -54,7 +55,10 @@ export function Piano(props: PianoProps) {
             )
         } 
         if(mode === 'pause' || mode === 'next' || mode === 'back') {
-            audio_context.wait({props: current_props})
+            audio_context.wait({
+                props: current_props,
+                muted: Boolean(current_props.player_muted?.get())
+            })
         }
         if(mode === 'mute') {
             audio_context.wait(
@@ -101,6 +105,37 @@ export function Piano(props: PianoProps) {
         held_key?: string,
         held_key_label = held_key
     ) => {
+        const play_mode = props.play_mode.get()
+        if (props.game_mode && play_mode?.name === 'pause') {
+            const note_on_events = props.play_notes?.get()
+                ?.filter(note => note.type === 'noteOn') || []
+            const current_index = PianoAudioContext.get_current_note()
+            const current_note = note_on_events[current_index]
+            const matches_current_step = current_note && note_on_events.some(
+                (note, index) => (
+                    index >= current_index &&
+                    note.time === current_note.time &&
+                    note.noteNumber === noteNumber
+                )
+            )
+
+            if (matches_current_step) {
+                let next_index = current_index + 1
+                while (
+                    next_index < note_on_events.length &&
+                    note_on_events[next_index].time === current_note.time
+                ) {
+                    next_index += 1
+                }
+                PianoAudioContext.set_current_note(next_index)
+                ClearButtons({keyboard: props.keyboard.get()})
+                props.play_mode.set(new PlayMode({
+                    ...play_mode,
+                    current_note: next_index
+                }))
+            }
+        }
+
         const voices: Array<() => void> = []
         const release = audio_context.play(
             Note.get_frequency(noteNumber),

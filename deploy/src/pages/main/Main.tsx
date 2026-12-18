@@ -218,7 +218,8 @@ export const Main = memo(function Main({show_note_guide = false}: MainProps) {
             )}
             <Piano {...note_props}
                 play_notes={play_notes}
-                player_muted={player_muted}/>
+                player_muted={player_muted}
+                game_mode={show_note_guide}/>
             <MidiPlayer {...note_props}
                 play_notes={play_notes}
                 player_muted={player_muted}/>
