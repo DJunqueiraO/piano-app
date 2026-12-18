@@ -219,7 +219,10 @@ export class PianoAudioContext {
                 const group_time = play_notes[index].time
                 const group_start = index
                 PianoAudioContext.set_current_note(group_start)
-                ClearButtons({keyboard: current_props.keyboard.get()})
+                ClearButtons({
+                    keyboard: current_props.keyboard.get(),
+                    active_class: 'KeyButtonMidiActive'
+                })
 
                 const upper = current_props.upper.get() || 0
                 const keyboard_notes = Keyboards.get(current_props.keyboard.get()).notes
@@ -241,7 +244,12 @@ export class PianoAudioContext {
                         : [grid_pitch.toString()]
 
                     button_codes.forEach(code => {
-                        AnimateKeyButton({code, props: current_props})
+                        AnimateKeyButton({
+                            code,
+                            props: current_props,
+                            active_class: 'KeyButtonMidiActive',
+                            delay_class: 'KeyButtonMidiDelay'
+                        })
                     })
                     if (!is_muted()) {
                         this.play(Note.get_frequency(note.noteNumber), current_props, false)

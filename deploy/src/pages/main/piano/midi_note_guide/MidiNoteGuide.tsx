@@ -8,7 +8,7 @@ type MidiNoteGuideProps = {
   play_mode: PlayMode
   speed: number
   upper: number
-  on_targets_change: (targets: Map<number, string>) => void
+  on_targets_change: (targets: Map<number, string>, next_pitches?: Set<number>) => void
 }
 
 const VISIBLE_WINDOW_MS = 7000
@@ -32,6 +32,8 @@ export function MidiNoteGuide({
   on_targets_change
 }: MidiNoteGuideProps) {
   const [current_index, set_current_index] = useState(PianoAudioContext.get_current_note())
+  const [current_revision, set_current_revision] = useState(0)
+  const playback_started = useRef(false)
   const track_ref = useRef<HTMLDivElement | null>(null)
   const notes_layer_ref = useRef<HTMLDivElement | null>(null)
   const note_on_events = useMemo(
@@ -80,10 +82,16 @@ export function MidiNoteGuide({
     set_current_index(initial_index)
     sync_clock(initial_index, speed, is_playing)
     return PianoAudioContext.subscribe_current_note(next_index => {
+      if (is_playing) playback_started.current = true
       sync_clock(next_index, clock_ref.current.speed, clock_ref.current.is_playing)
       set_current_index(next_index)
+      set_current_revision(revision => revision + 1)
     })
   }, [note_on_events, speed, is_playing, sync_clock])
+
+  useEffect(() => {
+    playback_started.current = false
+  }, [is_playing])
 
   useEffect(() => {
     sync_clock(safe_index, speed, is_playing)
@@ -116,8 +124,39 @@ export function MidiNoteGuide({
     visible_notes.forEach(note => {
       targets.set(note.noteNumber, get_note_color(note.noteNumber))
     })
-    on_targets_change(targets)
-  }, [on_targets_change, visible_notes, upper])
+
+    let next_index = safe_index
+    if (is_playing && playback_started.current && safe_index < note_on_events.length) {
+      const current_time = note_on_events[safe_index].time
+      while (
+        next_index < note_on_events.length &&
+        note_on_events[next_index].time <= current_time
+      ) {
+        next_index += 1
+      }
+    }
+
+    const next_pitches = new Set<number>()
+    const next_time = note_on_events[next_index]?.time
+    while (
+      next_index < note_on_events.length &&
+      note_on_events[next_index].time === next_time
+    ) {
+      next_pitches.add(note_on_events[next_index].noteNumber)
+      next_index += 1
+    }
+
+    on_targets_change(targets, next_pitches)
+  }, [
+    current_index,
+    current_revision,
+    is_playing,
+    note_on_events,
+    on_targets_change,
+    safe_index,
+    upper,
+    visible_notes
+  ])
 
   useEffect(() => {
     const track = track_ref.current

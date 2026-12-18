@@ -18,8 +18,17 @@ type MainProps = {
 
 export const Main = memo(function Main({show_note_guide = false}: MainProps) {
     const active_target_pitches = useRef(new Set<number>())
-    const clear_and_update_targets = useCallback((targets: Map<number, string>) => {
-        const pitches = new Set([...active_target_pitches.current, ...targets.keys()])
+    const active_next_pitches = useRef(new Set<number>())
+    const clear_and_update_targets = useCallback((
+        targets: Map<number, string>,
+        next_pitches: Set<number> = new Set()
+    ) => {
+        const pitches = new Set([
+            ...active_target_pitches.current,
+            ...targets.keys(),
+            ...active_next_pitches.current,
+            ...next_pitches
+        ])
         pitches.forEach(pitch => {
             document.querySelectorAll<HTMLButtonElement>(
                 `.Piano [data-note-pitch="${pitch}"]`
@@ -31,9 +40,11 @@ export const Main = memo(function Main({show_note_guide = false}: MainProps) {
                 } else {
                     button.style.removeProperty('--midi-target-color')
                 }
+                button.classList.toggle('KeyButtonMidiNext', next_pitches.has(pitch))
             })
         })
         active_target_pitches.current = new Set(targets.keys())
+        active_next_pitches.current = next_pitches
     }, [])
 
     const local_storage_keyboard_parameters = useMemo(

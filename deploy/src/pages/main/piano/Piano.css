@@ -91,8 +91,8 @@
 }
 
 .Piano .KeyButtonLastNote {
-  color: white !important;
-  background-color: var(--accent-strong) !important;
+  background-color: color-mix(in srgb, #3b72b9 28%, var(--surface-raised)) !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, #3b72b9 65%, transparent);
 }
 
 .Piano .KeyButtonMidiTarget {
@@ -107,10 +107,20 @@
   color: var(--midi-target-color);
 }
 
-.Piano .KeyButtonActive,
+.Piano .KeyButtonMidiNext {
+  background-color: color-mix(in srgb, #e54858 22%, var(--surface-raised)) !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, #e54858 55%, transparent);
+}
+
+.Piano .KeyButton.KeyButtonMidiActive {
+  background-color: color-mix(in srgb, #e54858 30%, var(--surface-raised)) !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, #e54858 65%, transparent);
+}
+
+.Piano .KeyButton.KeyButtonActive,
 .Piano .KeyButton:active {
-  color: white !important;
-  background-color: var(--key-active) !important;
+  background-color: color-mix(in srgb, #3b72b9 28%, var(--surface-raised)) !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, #3b72b9 65%, transparent);
 }
 
 .ChordPanel {
