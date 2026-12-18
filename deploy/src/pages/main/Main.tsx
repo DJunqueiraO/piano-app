@@ -34,8 +34,8 @@ export const Main = memo(function Main() {
 
     const upper = useStateAsObject<number>(keyboard_parameters?.upper)
     const volume = useStateAsObject<number>(keyboard_parameters?.volume)
-    const duration = useStateAsObject<number>(keyboard_parameters?.duration)
-    const sustain = useStateAsObject<boolean>(keyboard_parameters?.sustain ?? false)
+    const duration = useStateAsObject<number>(keyboard_parameters?.duration ?? 5)
+    const sustain = useStateAsObject<boolean>(keyboard_parameters?.sustain ?? true)
     const hold = useStateAsObject<boolean>(keyboard_parameters?.hold ?? false)
     const instrument = useStateAsObject<number>(keyboard_parameters?.instrument)
     const play_notes = useStateAsObject<Note[]>(keyboard_parameters?.play_notes)

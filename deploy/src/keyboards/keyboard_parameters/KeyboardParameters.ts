@@ -19,8 +19,8 @@ export class KeyboardParameters {
   ) {
     this.upper = props?.upper.get() || 0
     this.volume = props?.volume.get() || 10
-    this.duration = props?.duration.get() ?? 1
-    this.sustain = props?.sustain.get() ?? false
+    this.duration = props?.duration.get() ?? 5
+    this.sustain = props?.sustain.get() ?? true
     this.hold = props?.hold.get() ?? false
     this.instrument = props?.instrument.get() || 3
     this.play_mode = props?.play_mode.get() || play_modes[1]

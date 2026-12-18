@@ -13,6 +13,7 @@
 # production
 /deploy/build
 /deploy/firebase
+/build/
 
 # misc
 .DS_Store
