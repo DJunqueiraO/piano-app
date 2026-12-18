@@ -1,4 +1,5 @@
-import { Button, Div, DivProps, Input, Label, MinusButton, PlusButton, Span } from '../../../../components/Components'
+import { useState } from 'react'
+import { Button, Div, DivProps, Input, Label, Span } from '../../../../components/Components'
 import { Note, KeyboardProps, PlayMode } from '../../../../models/Models'
 import { ClearButtons, download, midiToJson } from '../../../../utils/Utils'
 import play_modes from '../../../../assets/play_modes.json'
@@ -12,6 +13,8 @@ import { CurrentNoteInput } from './current_note_input/CurrentNoteInput'
 type MidiPlayerProps = DivProps & KeyboardProps
 
 export function MidiPlayer(props: MidiPlayerProps) {
+  const [file_name, set_file_name] = useState('')
+  const [file_error, set_file_error] = useState('')
 
   const on_file_change = async (event: React.ChangeEvent<HTMLInputElement>) => {
     PianoAudioContext.set_current_note(0)
@@ -22,8 +25,11 @@ export function MidiPlayer(props: MidiPlayerProps) {
         if (file) {
           try {
             props.play_notes?.set(await midiToJson(file))
-          } catch (e) {
-            console.log(e)
+            set_file_name(file.name)
+            set_file_error('')
+          } catch {
+            set_file_name('')
+            set_file_error('Could not read this MIDI file.')
           }
         }
     }
@@ -93,7 +99,9 @@ export function MidiPlayer(props: MidiPlayerProps) {
       className='MidiPlayer'>
       <Input 
         id="InputFile"
-        type="file" 
+        type="file"
+        accept=".mid,.midi,audio/midi,audio/x-midi"
+        aria-label="Load MIDI file"
         onChange={on_file_change}/>
       <Label 
         className='UploadButton'
@@ -116,6 +124,8 @@ export function MidiPlayer(props: MidiPlayerProps) {
         {...props}
         type='number'
         />
+      {file_name && <Span className='MidiFileName' title={file_name}>{file_name}</Span>}
+      {file_error && <Span className='MidiFileError' role='alert'>{file_error}</Span>}
       {
         play_modes.map((mode: PlayMode, index: number) => (
           <PlayModeButton

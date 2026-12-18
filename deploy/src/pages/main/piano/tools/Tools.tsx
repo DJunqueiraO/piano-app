@@ -25,6 +25,7 @@ export function Tools(props: ToolsProps) {
                 }}>
                 <ToolInput 
                     className='Tool'
+                    input_props={{min: undefined, max: undefined}}
                     state={props.upper}>
                     {strings.en.tone}: 
                 </ToolInput>

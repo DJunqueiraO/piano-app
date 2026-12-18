@@ -1,39 +1,95 @@
 .Tools {
-    overflow: hidden;
-    background-color: black;
-    width: 100%;
-    display: flex;
-    overflow: auto;
-    height: 3.5em;
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  padding: .75rem;
+  overflow: visible;
+  border: 1px solid var(--border);
+  border-radius: .85rem;
+  background: linear-gradient(135deg, var(--surface), var(--surface-raised));
+  box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
 }
 
-.Tools .Select {
-    width: 100%;
-    min-width: 6.4em;
+.Tools > div {
+  align-items: end;
+  gap: .75rem;
+  flex-wrap: wrap;
 }
 
 .Tools .Tool {
-    width: 100%;
+  width: auto;
+  min-width: 6rem;
+  flex: 1 1 6rem;
+  margin: 0 !important;
 }
 
-.Tools .Tools-GridLine {
-    align-items: center;
-    justify-content: center;
+.Tools .Select {
+  width: 100%;
+  min-width: 8rem;
+  height: 2.4rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  color: var(--text) !important;
+  background: var(--control) !important;
+  font-size: .85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
 
-.Tools .Tools-GridLine:first-child {
-    width: auto;
-    padding-right: 10px;
-    max-width: 50%;
+.Tools .Select option {
+  color: var(--text) !important;
+  background: var(--surface) !important;
 }
 
 .Tools Input,
-.ModInput,
-Button {
-    width: 100%;
+.Tools .Input {
+  width: 100%;
+  min-height: 2.4rem;
+  padding: .35rem .55rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  color: var(--text);
+  background: var(--control);
+  font-size: .9rem;
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
 
-.Tools .FileButton {
-    width: 10px;
-    margin-inline: 0;
+.Tools .Select:focus-visible,
+.Tools Input:focus-visible,
+.Tools .Input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.Tools .ToolInput {
+  display: grid;
+  gap: .35rem;
+  color: var(--muted);
+  background: transparent;
+  font-size: .75rem;
+}
+
+.Tools .ToolInput span {
+  margin: 0;
+}
+
+.Tools .Tools-GridLine {
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 35rem) {
+  .Tools {
+    padding: .6rem;
+  }
+
+  .Tools .Tool {
+    min-width: calc(50% - .5rem);
+  }
+
+  .Tools .ToolInput {
+    flex-basis: calc(50% - .5rem);
+  }
 }

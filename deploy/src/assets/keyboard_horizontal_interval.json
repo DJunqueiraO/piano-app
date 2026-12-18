@@ -37,7 +37,7 @@
             "Insert",
             "Home",
             "",
-            "NumLock",
+            "",
             "NumpadDivide",
             "NumpadMultiply",
             "NumpadSubtract"
@@ -113,6 +113,8 @@
         ],
         [
             "ControlLeft",
+            "",
+            "",
             "",
             "",
             "",

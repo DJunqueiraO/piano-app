@@ -1,15 +1,185 @@
+.PianoWorkspace {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  gap: .75rem;
+}
+
 .Piano {
-    height: 100%;
-    width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
+  min-height: 12rem;
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: .85rem;
+  background: var(--surface);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 10%);
+}
+
+.Piano .row {
+  min-height: 2rem;
+  gap: 0;
+  padding: 0;
+}
+
+.Piano .column {
+  min-width: 0;
+  padding: 0;
 }
 
 .Piano .KeyButton {
-    height: 100%;
-    min-width: 2em;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: .15rem;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  color: var(--text);
+  background-color: var(--surface-raised);
+  cursor: pointer;
+  transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
 }
 
-.Piano .Piano-TableColumn {
-    height: auto;
+.Piano .row:first-child .KeyButton {
+  border-top: 1px solid var(--border);
+}
+
+.Piano .column:first-child .KeyButton {
+  border-left: 1px solid var(--border);
+}
+
+.Piano .KeyButton:hover {
+  position: relative;
+  z-index: 1;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.Piano .KeyButton:focus-visible {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.Piano .KeyButton.KeyButtonKeyboard {
+  color: #252631;
+  background-color: var(--key-white);
+}
+
+.Piano .KeyButton.KeyButtonKeyboardSharpNote {
+  color: #f4f3f8;
+  background-color: var(--key-black);
+}
+
+.Piano .KeyButton span {
+  color: inherit;
+  font-size: .72rem;
+  mix-blend-mode: normal;
+}
+
+.Piano .KeyButton span:first-child {
+  opacity: .68;
+  font-size: .65rem;
+}
+
+.Piano .KeyButton hr {
+  flex: 0 0 auto;
+}
+
+.Piano .KeyButtonLastNote {
+  color: white !important;
+  background-color: var(--accent-strong) !important;
+}
+
+.Piano .KeyButtonActive,
+.Piano .KeyButton:active {
+  color: white !important;
+  background-color: var(--key-active) !important;
+}
+
+.ChordPanel {
+  width: 8.5rem;
+  flex: 0 0 8.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .65rem;
+  padding: .8rem;
+  border: 1px solid var(--border);
+  border-radius: .85rem;
+  background: var(--surface);
+}
+
+.ChordPanelTitle {
+  color: var(--text);
+  font-size: .75rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.ChordPad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .3rem;
+}
+
+.ChordPad button {
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  color: var(--text);
+  background: var(--control);
+  cursor: pointer;
+  font-size: .85rem;
+}
+
+.ChordPad button:hover,
+.ChordPad button.ChordPadActive {
+  border-color: var(--accent);
+  color: white;
+  background: var(--accent-strong);
+}
+
+.ChordPad button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ChordPanelHint {
+  color: var(--muted);
+  font-size: .65rem;
+  text-align: center;
+}
+
+@media (max-width: 40rem) {
+  .PianoWorkspace {
+    flex-direction: column;
+  }
+
+  .ChordPanel {
+    width: 100%;
+    flex-basis: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: .45rem .6rem;
+  }
+
+  .ChordPad {
+    grid-template-columns: repeat(9, minmax(1.7rem, 2rem));
+  }
+
+  .ChordPad button {
+    aspect-ratio: 1;
+  }
+
+  .Piano {
+    min-height: 10rem;
+    flex: 1 1 auto;
+  }
+
 }

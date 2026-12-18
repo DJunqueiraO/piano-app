@@ -1,28 +1,33 @@
 
 import { Piano } from "./piano/Piano";
 import './Main.css'
-import { ClearButtons, LocalStorage, useStateAsObject } from "../../utils/Utils";
+import { LocalStorage, useStateAsObject } from "../../utils/Utils";
 import { Div } from "../../components/Components";
 import { Tools } from "./piano/tools/Tools";
-import { useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo } from "react";
 import { Note, KeyboardProps, PlayMode } from "../../models/Models";
 import { MidiPlayer } from "./piano/midi_player/MidiPlayer";
 import { KeyboardParameters } from "../../keyboards/Keyboards";
 import { play_modes } from "../../assets/Assets";
 import { PianoAudioContext } from "../../utils/piano_audio_context/PianoAudioContext";
 
-export function Main() {
+export const Main = memo(function Main() {
 
-    const local_storage_keyboard_parameters = new LocalStorage('keyboard_parameters')
+    const local_storage_keyboard_parameters = useMemo(
+        () => new LocalStorage('keyboard_parameters'),
+        []
+    )
 
     const get_keyboard_parameters: () => KeyboardParameters = () => {
         const keyboard_parameters = local_storage_keyboard_parameters.get()
         if(!keyboard_parameters) {
+            const default_parameters = new KeyboardParameters()
             local_storage_keyboard_parameters.set(
-                JSON.stringify(new KeyboardParameters())
+                JSON.stringify(default_parameters)
             )
+            return default_parameters
         }
-        return JSON.parse(`${keyboard_parameters}`) || new KeyboardParameters()
+        return JSON.parse(keyboard_parameters)
     }
 
     const keyboard_parameters = get_keyboard_parameters()
@@ -64,7 +69,11 @@ export function Main() {
     const onKeyDown = (event: KeyboardEvent) => {
         const {key, code, ctrlKey, target, altKey} = event
 
-        if(target instanceof HTMLInputElement) {
+        if(
+            target instanceof HTMLInputElement ||
+            target instanceof HTMLSelectElement ||
+            target instanceof HTMLTextAreaElement
+        ) {
             return
         }
 
@@ -98,20 +107,23 @@ export function Main() {
             const current_upper = get_keyboard_parameters().upper
             upper.set(current_upper + by)
         }
+        if(code === 'PageUp') {
+            event.preventDefault()
+            tone(1 + (altKey ? 11 : 0))
+            return
+        }
+        if(code === 'PageDown') {
+            event.preventDefault()
+            tone(-(1 + (altKey ? 11 : 0)))
+            return
+        }
         const controls = {
             ' ': play,
             'Space': play,
             'z': back,
             'ArrowLeft': back,
             'y': next,
-            'ArrowRight': next,
-            'PageUp': () => tone(1 + (altKey? 11 : 0)),
-            'PageDown': () => tone(-(1 + (altKey? 11 : 0)))
-        }
-        const refresh = () => {
-            event.preventDefault()
-            ClearButtons({keyboard: keyboard.get(), active_class: 'KeyButtonLastNote'})
-            ClearButtons({keyboard: keyboard.get()})
+            'ArrowRight': next
         }
         if(controls[key as keyof typeof controls]) {
             controls[key as keyof typeof controls]()
@@ -121,20 +133,17 @@ export function Main() {
     }
     
 
-    useEffect(
-        () => {
-            document.addEventListener(
-                'keydown', onKeyDown
-            )
-            document.addEventListener(
-                'visibilitychange',
-                () => {
-                    play_mode.set(new PlayMode({name: 'mute'}))
-                }
-            )
-        },
-        []
-    )
+    useEffect(() => {
+        const on_visibility_change = () => {
+            play_mode.set(new PlayMode({name: 'mute'}))
+        }
+        document.addEventListener('keydown', onKeyDown)
+        document.addEventListener('visibilitychange', on_visibility_change)
+        return () => {
+            document.removeEventListener('keydown', onKeyDown)
+            document.removeEventListener('visibilitychange', on_visibility_change)
+        }
+    })
 
     useEffect(
         () => {
@@ -144,7 +153,7 @@ export function Main() {
                 )
             )
         },
-        [note_props]
+        [note_props, local_storage_keyboard_parameters]
     )
 
     return (
@@ -157,4 +166,4 @@ export function Main() {
                 play_notes={play_notes}/>
         </Div>
     )
-}
+})
