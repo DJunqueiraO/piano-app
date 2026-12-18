@@ -85,6 +85,7 @@ export const Main = memo(function Main() {
 
 
         const play = () => {
+            PianoAudioContext.resume_audio_contexts()
             let next_play_mode = (
                 get_keyboard_parameters().play_mode.name === 'play'?
                 'pause'

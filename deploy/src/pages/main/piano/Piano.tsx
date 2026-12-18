@@ -1,11 +1,10 @@
 import { 
     AnimateKeyButton,
-    ClearButtons,
-    useStateAsObject
+    ClearButtons
 } from '../../../utils/Utils'
 import { KeyButton, Grid, KeyButtonProps, GridProps } from '../../../components/Components'
 import './Piano.css'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Note, KeyboardProps, PlayMode } from '../../../models/Models'
 import { PianoAudioContext } from '../../../utils/piano_audio_context/PianoAudioContext'
 import { Keyboards } from '../../../keyboards/Keyboards'
@@ -30,7 +29,9 @@ const blocks_piano_keyboard = (target: EventTarget | null, code: string) => {
 
 export function Piano(props: PianoProps) {
 
-    const audio_context = useStateAsObject(new PianoAudioContext())
+    const [audio_context] = useState(() => new PianoAudioContext())
+    const props_ref = useRef(props)
+    props_ref.current = props
     const [chord_intervals, set_chord_intervals] = useState<number[]>([])
     const held_notes = useRef(new Map<string, {
         voices: Array<() => void>
@@ -40,27 +41,25 @@ export function Piano(props: PianoProps) {
     const selected_keyboard = props.keyboard.get() || ''
     const is_keyboard_layout = selected_keyboard.startsWith('Keyboard')
 
-    const refresh = () => {
+    const refresh = useCallback(() => {
+        const current_props = props_ref.current
         PianoAudioContext.cancel_animation_frame()
-        if((props.play_mode.get()?.name || '') === 'play') {
-            audio_context.get()?.auto_play(props)
+        const mode = current_props.play_mode.get()?.name || ''
+        if(mode === 'play') {
+            audio_context.auto_play(current_props, () => props_ref.current)
         } 
-        if(
-            (props.play_mode.get()?.name || '') === 'pause' || 
-            (props.play_mode.get()?.name || '') === 'next' || 
-            (props.play_mode.get()?.name || '') === 'back'
-        ) {
-            audio_context.get()?.wait({props})
+        if(mode === 'pause' || mode === 'next' || mode === 'back') {
+            audio_context.wait({props: current_props})
         }
-        if((props.play_mode.get()?.name || '') === 'mute') {
-            audio_context.get()?.wait(
+        if(mode === 'mute') {
+            audio_context.wait(
                 {
-                    props: props,
+                    props: current_props,
                     muted: true
                 }
             )
         }
-    }
+    }, [audio_context])
 
     const onKeyDown = function(event: KeyboardEvent) {
         if (blocks_piano_keyboard(event.target, event.code)) return
@@ -96,7 +95,7 @@ export function Piano(props: PianoProps) {
             return
         }
 
-        const current_tab_keys = audio_context.get()?.wait(
+        const current_tab_keys = audio_context.wait(
             {
                 props: props,
                 muted: true
@@ -169,7 +168,15 @@ export function Piano(props: PianoProps) {
         Array.from(held_notes.current.keys()).forEach(release_held_note)
     }
 
-    useEffect(refresh)
+    const playback_mode_name = props.play_mode.get()?.name
+    const playback_mode_note = props.play_mode.get()?.current_note
+    const playback_notes = props.play_notes?.get()
+    useEffect(refresh, [
+        refresh,
+        playback_mode_name,
+        playback_mode_note,
+        playback_notes
+    ])
 
     useEffect(() => {
         document.querySelector<HTMLButtonElement>('.Piano .KeyButton')?.focus({preventScroll: true})

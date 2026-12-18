@@ -74,6 +74,7 @@ export function MidiPlayer(props: MidiPlayerProps) {
   }
 
   const play_mode_o_click = (mode: PlayMode) => {
+    PianoAudioContext.resume_audio_contexts()
     let next_note = 0
     ClearButtons({keyboard: props.keyboard.get()})
     switch(mode.name) {
