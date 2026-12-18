@@ -208,7 +208,7 @@ export class PianoAudioContext {
         const play_next_notes = () => {
             const now = performance.now()
             const current_props = get_latest_props()
-            const speed = Math.max(current_props.velocity.get() || 1, 0.1)
+            const speed = Math.max(current_props.velocity.get() || 1, 0.01)
             elapsed_midi_time += Math.max(0, now - previous_wall_time) * speed
             previous_wall_time = now
 

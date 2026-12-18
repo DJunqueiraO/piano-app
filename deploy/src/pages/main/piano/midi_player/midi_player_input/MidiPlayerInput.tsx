@@ -17,7 +17,7 @@ type MidiPlayerInputProps = React.HTMLAttributes<HTMLDivElement> & {
 }
 
 export function MidiPlayerInput(props: MidiPlayerInputProps) {
-  const min = props.min ?? 0.1
+  const min = props.min ?? 0.01
   const max = props.max ?? 9
   const value = props.state.get() ?? 1
   const [draft, set_draft] = useState(String(value))

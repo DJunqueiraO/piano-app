@@ -143,8 +143,8 @@ export function MidiPlayer(props: MidiPlayerProps) {
         </div>
       </div>
       <MidiPlayerInput
-        step={0.1}
-        min={0.1}
+        step={0.01}
+        min={0.01}
         max={9}
         state={props.velocity}>
         <Span>×</Span>

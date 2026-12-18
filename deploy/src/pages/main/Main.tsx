@@ -201,7 +201,7 @@ export const Main = memo(function Main({show_note_guide = false}: MainProps) {
                 <MidiNoteGuide
                     notes={midi_notes}
                     play_mode={play_mode.get() || new PlayMode()}
-                    speed={Math.max(velocity.get() || 1, 0.1)}
+                    speed={Math.max(velocity.get() || 1, 0.01)}
                     upper={upper.get() || 0}
                     on_targets_change={clear_and_update_targets}/>
             )}

@@ -5,10 +5,9 @@ import {
 import { KeyButton, Grid, KeyButtonProps, GridProps } from '../../../components/Components'
 import './Piano.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Note, KeyboardProps, PlayMode } from '../../../models/Models'
+import { Note, KeyboardProps } from '../../../models/Models'
 import { PianoAudioContext } from '../../../utils/piano_audio_context/PianoAudioContext'
 import { Keyboards } from '../../../keyboards/Keyboards'
-import { play_modes } from '../../../assets/Assets'
 
 export type PianoProps = KeyboardProps & GridProps & {
     player_muted?: {get: () => boolean | undefined}
@@ -94,35 +93,6 @@ export function Piano(props: PianoProps) {
             )
         }
 
-        if(
-            (props.play_mode.get()?.name || '') === 'pause' ||
-            (props.play_mode.get()?.name || '') === 'stop'
-        ) {
-            return
-        }
-
-        const current_tab_keys = audio_context.wait(
-            {
-                props: props,
-                muted: true
-            }
-        )
-
-        if (current_tab_keys?.some(
-            current_tab_key => (
-                current_tab_key === event.code || 
-                current_tab_key === event.key
-            )
-        )) {
-            PianoAudioContext.increment_current_note(props?.play_notes?.get())
-            props.play_mode.set(
-                {
-                    ...props.play_mode.get() || new PlayMode(play_modes[0]), 
-                    current_note: PianoAudioContext.get_current_note()
-                }
-            )
-            ClearButtons({keyboard: props.keyboard.get()})
-        }
     }
 
 
