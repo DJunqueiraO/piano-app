@@ -54,5 +54,109 @@
             "real": [0, 1, 0, 0, -1, 0, 0, 1, 0, 0, -1, 0, 0, 1, 0, 0],
             "imag": [0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, -0.5, 0, 0, 0, 0, 0]
         }
+    },
+    {
+        "id": 9,
+        "name": "Piano",
+        "synthesis": {
+            "defaultDuration": 0.55,
+            "partials": [1, 0.62, 0.34, 0.2, 0.13, 0.08, 0.05],
+            "attack": 0.004,
+            "decay": 0.3,
+            "sustain": 0.16,
+            "release": 0.28,
+            "filter": 5200
+        }
+    },
+    {
+        "id": 10,
+        "name": "Electric piano",
+        "synthesis": {
+            "defaultDuration": 0.5,
+            "partials": [1, 0.42, 0.58, 0.12, 0.2, 0.06],
+            "attack": 0.008,
+            "decay": 0.38,
+            "sustain": 0.22,
+            "release": 0.3,
+            "filter": 6800
+        }
+    },
+    {
+        "id": 11,
+        "name": "Marimba",
+        "synthesis": {
+            "defaultDuration": 0.4,
+            "partials": [1, 0.08, 0.72, 0.04, 0.28, 0.02],
+            "attack": 0.002,
+            "decay": 0.22,
+            "sustain": 0.025,
+            "release": 0.24,
+            "filter": 7600
+        }
+    },
+    {
+        "id": 12,
+        "name": "Bell",
+        "synthesis": {
+            "defaultDuration": 0.9,
+            "partials": [1, 0.05, 0.42, 0.18, 0.12, 0.08, 0.05, 0.025],
+            "attack": 0.002,
+            "decay": 0.5,
+            "sustain": 0.035,
+            "release": 0.65,
+            "filter": 9000
+        }
+    },
+    {
+        "id": 13,
+        "name": "Flute",
+        "synthesis": {
+            "defaultDuration": 0.65,
+            "partials": [1, 0.12, 0.025, 0.008],
+            "attack": 0.09,
+            "decay": 0.1,
+            "sustain": 0.72,
+            "release": 0.2,
+            "filter": 4200
+        }
+    },
+    {
+        "id": 14,
+        "name": "Strings",
+        "synthesis": {
+            "defaultDuration": 0.8,
+            "partials": [1, 0.5, 0.32, 0.18, 0.1, 0.06],
+            "attack": 0.24,
+            "decay": 0.2,
+            "sustain": 0.68,
+            "release": 0.4,
+            "filter": 5600
+        }
+    },
+    {
+        "id": 15,
+        "name": "Plucked guitar",
+        "synthesis": {
+            "defaultDuration": 0.5,
+            "partials": [1, 0.58, 0.3, 0.14, 0.07, 0.035],
+            "attack": 0.003,
+            "decay": 0.42,
+            "sustain": 0.045,
+            "release": 0.3,
+            "filter": 3800
+        }
+    },
+    {
+        "id": 16,
+        "name": "Warm pad",
+        "synthesis": {
+            "defaultDuration": 0.9,
+            "partials": [1, 0.72, 0.42, 0.22, 0.12],
+            "attack": 0.42,
+            "decay": 0.32,
+            "sustain": 0.72,
+            "release": 0.55,
+            "filter": 3000
+        }
     }
 ]

@@ -1,53 +1,34 @@
-import time
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import webview
-from bs4 import BeautifulSoup
 
-class Index:
 
-    def __init__(self, url: str):
-        self.beautifulsoup = None
-        self.url = url
+if __name__ == "__main__":
+    frozen = getattr(sys, "frozen", False)
+    project_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    app_dir = project_dir / "deploy"
+    build_dir = app_dir / "build"
+    index_file = build_dir / "index.html"
 
-    def get_beautifulsoup(self) -> BeautifulSoup:
-        if self.beautifulsoup is None:
-            with open(self.url, 'r') as file:
-                html = file.read()
-                self.beautifulsoup = BeautifulSoup(html, 'html.parser')
-        return self.beautifulsoup
+    if not frozen:
+        subprocess.run(["npm", "run", "build"], cwd=app_dir, check=True)
 
-    def get_title(self) -> str:
-        return self.get_beautifulsoup().find('title').text
+    is_windows = sys.platform == "win32"
+    if sys.platform.startswith("linux"):
+        os.environ["WEBKIT_DISABLE_DMABUF_RENDERER"] = "1"
+    icon_file = project_dir / "assets" / ("icon.ico" if is_windows else "icon.png")
 
-# def bind(window_: webview.Window):
-#
-#     def on_click(event):
-#
-#         key_button = window.dom.get_elements(f'.KeyButton{event['code']}')
-#         if not key_button:
-#             key_button = window.dom.get_elements(f'.KeyButton_c{ord(event['key'])}')
-#
-#         print(window.dom.get_elements(f'.KeyButton{event['code']}'))
-#         print(f'.KeyButton_c{event['key']}')
-#
-#
-#     window_.dom.window.events.keydown += on_click
-
-if __name__ == '__main__':
-
-    url = 'deploy/build/index.html'
-
-    index = Index(url)
-
-    window = webview.create_window(
-        title=index.get_title(),
-        url=url,
-        maximized=True
+    webview.create_window(
+        title="Piano App",
+        url=f"{index_file.as_uri()}?build={index_file.stat().st_mtime_ns}",
+        maximized=True,
     )
 
     webview.start(
-        # bind,
-        # window,
-        private_mode=False
+        private_mode=False,
+        gui="edgechromium" if is_windows else "gtk",
+        icon=str(icon_file),
     )
-

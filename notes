@@ -1,0 +1,43 @@
+Esse é um projeto webview que utiliza react + python webview, mas quero melhorias:
+
+1. Retire o codigo da aplicação React de "deploy" e integre diretamente ao webview para que não seja precoso fazer o build da aplicação React separadamente.
+Isso pode ser feito utilizando o `react-scripts` para compilar o código diretamente dentro do webview.
+
+2. Melhorar layout.
+- A aplicação atualmente possui um layout básico. Evite adicionar bibliotecas externas, mas utilize CSS puro para criar um layout mais moderno e responsivo. Considere o uso de Flexbox ou Grid para organizar os elementos da interface.
+- Moderno mas simplista, evite adicionar elementos desnecessários que possam poluir a interface. Mantenha o foco na funcionalidade principal da aplicação.
+
+3. Adicionar suporte a temas. Dark e Light.
+
+
+
+
+4. Veja que a aplicação tem duas funções principais:
+- Ler um arquivo Midi e exibí-lo nas notas musicais dispostas no "braço" grid do instrumento.
+- O usuário pode "tocar" o teclado do computador, para isso o app utiliza a biblioteca `midi` para capturar os eventos de teclado e reproduzir os sons correspondentes, e isso é tudo mapeado em json de modo desacoplado, mantenha essa técnica.
+
+5. Tone: Atenção, tone deverá ser mantido, ele permite o usuário escolher infinitas possibilidades de tom de notas para cima ou para baixo aumentando ou subindo Tone, por isso considero uma feature importante.
+
+6. A aplicação atual também permite modificar o grid, isso deverá ser mantido:
+- Keyboard: Veja que as notas vão aumentando de tom a tom, mas entre a coluna do teclado (b g t 6 F5) e (n h y 7 F6) há uma divisória, (b g t 6 F5) para trás é uma amplitude de notas e (n h y 7 F6) outra amplitude, afim de ampliar o alcance musical do teclado, as notas devem ser mantidas no mapeamento que estão, deve ter essa opção keyboard para o usuário.
+- Keyboard Cromatic: Assim como Keyboard as notas vão aumentando, mas nesse caso cromaticamente(meio tom a meio tom), e também adicionam-se as teclas do teclado numérico como tocáveis.
+- Keyboard Interval 7: Esse também é cromático, mas "corda a corda"(ou seja cada linha do teclado é uma corda do instrumento), se sobem 7 meio tons, diferente de Keyboard Cromatic que sobem 5 meio tons.
+- Keyboard Interval 5: Esse é igual Keyboard Interval 7, mas sobem 5 meio tons, a diferença com relação a Keyboard Cromatic é que assim como Keyboard Interval 7 não tem a divisão (b g t 6 F5) e (n h y 7 F6) para aumento de amplitude/alcance.
+- Keyboard Vertical: Essa é uma versão feita para ser acessível em tela mobile ou verticalmente em geral
+- Guitar: Esse já não é mais teclado de computador tocável, a ideia aqui é dispor o grid igual o braço de um violão/guitarra, de forma que se for carregado um Midi na aplicação o usuário pode tocar e observar as notas sendo acionadas sozinhas, abaixo tem um painel/player(que precisa ser melhorado seguindo convenções de player).
+- Guitar DADGBE: Mesmo que Guitar mas em afinação diferente.
+- Guitar DGDGBD: Mesmo que Guitar mas em afinação diferente.
+
+Melhorias:
+- Todos os tipos de grid são desacoplados, isso deve ser mantido, mas pode ser melhorado, poderia haver uma segunda tela por exemplo, onde o usuário pode adicionar mais layouts de teclado, e pode adicioanr mais opções de afinação do violão.
+
+- No modo Keyboard, acho que o teclado numérico pode ser removido como opção tocável, acho que seria interessante aplicar ao teclado numérico uma feature de acordes, funcionaria assim, o teclado numérico ainda apareceria no grid, porém, ao invés de servir para ser tocado, ele serviria para gerar acordes da seguinte forma, os botões 123456789 do teclado numérico, seriam toggle, de forma que se algum deles estivesse togle on por exemplo 5, a nota deveria ser tocada junto com a 5 nota meio tons a frente, ou seja, se o usuário pressionar a tecla 5 do teclado numérico, a nota correspondente seria tocada junto com a nota que está 5 meio tons acima dela. Isso permitiria ao usuário criar acordes de forma intuitiva e rápida toglando on combinações no teclado numérico.
+
+- Poderia haver uma feature "Game"/"Practise", como funcionaria? Se um Midi estiver carregado, o usuário poderia ativar o modo "Game", onde as notas do Midi seriam exibidas na tela e o usuário teria que tocar as notas correspondentes no teclado do computador. O objetivo seria acertar o máximo de notas possíveis no tempo certo da música, e poderia haver um sistema de pontuação baseado na precisão e velocidade das respostas. Seria necessário também ter um Piano Roll para visualizar as notas do Midi em tempo real caindo, permitindo ao usuário acompanhar a música enquanto joga. Imagino que para isso ser possivel seja necessário fazer isso do game em outra pagina para não poluir as demais features.
+
+- Deveria haver uma tela Help/Info, onde o usuário poderia acessar informações sobre como utilizar a aplicação, dicas de uso, atalhos de teclado, explicações sobre os diferentes tipos de grid e afinações, além de informações sobre como carregar arquivos Midi e utilizar o modo "Game". Essa tela poderia ser acessada através de um botão no menu principal da aplicação.
+
+- Poderia haver uma aba horizontal (piano) onde o usuário vê as teclas do teclado sendo acessas e apagadas mas com layout de teclado convencional, para visualização, assim como já faz com Guitar, que já mostra as notas num grid que é igual ao braço de violão real.
+
+
+- Seria interessante adicionar mais opções de instrumento, talvez com uma lib python, ou outra javascript, pois os sons de nota atuais ainda são muito simples, mas atenção, a ideia não é usar arquivos mp3 para cada nota por exemplo, mas sim algum codigo que programáticamente consegue mudar o tom das notas, senão prejudica a arquitetura da aplicação, ela nã odeve depender de vários arquivos de audio para ter os sons dela.

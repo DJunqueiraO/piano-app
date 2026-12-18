@@ -1,0 +1,187 @@
+.Tools {
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  padding: .75rem;
+  overflow: visible;
+  border: 1px solid var(--border);
+  border-radius: .85rem;
+  background: linear-gradient(135deg, var(--surface), var(--surface-raised));
+  box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
+}
+
+.Tools > div {
+  align-items: end;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+
+.Tools .Tool {
+  width: auto;
+  min-width: 6rem;
+  flex: 1 1 6rem;
+  margin: 0 !important;
+}
+
+.Tools .Select {
+  width: 100%;
+  min-width: 8rem;
+  height: 2.4rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  color: var(--text) !important;
+  background: var(--control) !important;
+  font-size: .85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.Tools .Select option {
+  color: var(--text) !important;
+  background: var(--surface) !important;
+}
+
+.Tools Input,
+.Tools .Input {
+  width: 100%;
+  min-height: 2.4rem;
+  padding: .35rem .55rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  color: var(--text);
+  background: var(--control);
+  font-size: .9rem;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.Tools .Select:focus-visible,
+.Tools Input:focus-visible,
+.Tools .Input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.Tools .ToolInput {
+  display: grid;
+  gap: .35rem;
+  color: var(--text);
+  background: transparent;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: .72rem;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.Tools .ToolSwitch {
+  position: relative;
+  min-height: 3.95rem;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .45rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  color: var(--muted);
+  background: var(--control);
+  cursor: pointer;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: .72rem;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.ToolSwitchLabel {
+  margin-right: auto;
+}
+
+.ToolSwitch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.ToolSwitchTrack {
+  position: relative;
+  width: 2rem;
+  height: 1.15rem;
+  flex: 0 0 2rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  transition: background-color .15s ease, border-color .15s ease;
+}
+
+.ToolSwitchTrack::after {
+  position: absolute;
+  top: .15rem;
+  left: .15rem;
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+  background: var(--muted);
+  content: '';
+  transition: transform .15s ease, background-color .15s ease;
+}
+
+.ToolSwitch input:checked + .ToolSwitchTrack {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+}
+
+.ToolSwitch input:checked + .ToolSwitchTrack::after {
+  transform: translateX(.8rem);
+  background: white;
+}
+
+.ToolSwitch input:focus-visible + .ToolSwitchTrack {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ToolSwitchState {
+  min-width: 1.7rem;
+  color: var(--text);
+  font-size: .65rem;
+}
+
+.Tools .ToolInput > .Span {
+  margin: 0;
+  color: var(--muted);
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.Tools .SevenSegmentInput {
+  width: 100%;
+}
+
+.Tools .ToolInput .SevenSegmentInputField:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.Tools .Tools-GridLine {
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 35rem) {
+  .Tools {
+    padding: .6rem;
+  }
+
+  .Tools .Tool {
+    min-width: calc(50% - .5rem);
+  }
+
+  .Tools .ToolInput {
+    flex-basis: calc(50% - .5rem);
+  }
+}

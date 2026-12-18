@@ -1,6 +1,6 @@
-import { Button, Div, Input, InputProps, MinusButton, PlusButton, Span } from '../../../../components/Components'
-import { PianoAudioContext } from '../../../../utils/piano_audio_context/PianoAudioContext'
-import { UseStateObject } from '../../../../utils/Utils'
+import { Div, InputProps, Span } from '../../../../../components/Components'
+import { SevenSegmentInput } from '../../../../../components/seven_segment_input/SevenSegmentInput'
+import { UseStateObject } from '../../../../../utils/Utils'
 import './ToolInput.css'
 
 type ToolInputProps = React.HTMLAttributes<HTMLDivElement> & React.CSSProperties & {
@@ -15,7 +15,7 @@ export function ToolInput(props: ToolInputProps) {
             {...props}
             className={`ToolInput ${props.className || ''}`}>
             <Span>{props.children}</Span>
-            <Input 
+            <SevenSegmentInput
                 state={props.state}
                 max={9999} 
                 min={-9999} 

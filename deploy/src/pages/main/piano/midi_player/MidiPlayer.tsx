@@ -1,17 +1,20 @@
-import { Button, Div, DivProps, Input, Label, MinusButton, PlusButton, Span } from '../../../components/Components'
-import { Note, KeyboardProps, PlayMode } from '../../../models/Models'
-import { ClearButtons, download, midiToJson } from '../../../utils/Utils'
-import play_modes from '../../../assets/play_modes.json'
+import { useState } from 'react'
+import { Button, Div, DivProps, Input, Label, Span } from '../../../../components/Components'
+import { Note, KeyboardProps, PlayMode } from '../../../../models/Models'
+import { ClearButtons, download, midiToJson } from '../../../../utils/Utils'
+import play_modes from '../../../../assets/play_modes.json'
 import './MidiPlayer.css'
-import { strings } from '../../../assets/Assets'
+import { strings } from '../../../../assets/Assets'
 import { MidiPlayerInput } from './midi_player_input/MidiPlayerInput'
-import { PianoAudioContext } from '../../../utils/piano_audio_context/PianoAudioContext'
+import { PianoAudioContext } from '../../../../utils/piano_audio_context/PianoAudioContext'
 import { PlayModeButton } from './play_mode_button/PlayModeButton'
 import { CurrentNoteInput } from './current_note_input/CurrentNoteInput'
 
 type MidiPlayerProps = DivProps & KeyboardProps
 
 export function MidiPlayer(props: MidiPlayerProps) {
+  const [file_name, set_file_name] = useState('')
+  const [file_error, set_file_error] = useState('')
 
   const on_file_change = async (event: React.ChangeEvent<HTMLInputElement>) => {
     PianoAudioContext.set_current_note(0)
@@ -22,8 +25,11 @@ export function MidiPlayer(props: MidiPlayerProps) {
         if (file) {
           try {
             props.play_notes?.set(await midiToJson(file))
-          } catch (e) {
-            console.log(e)
+            set_file_name(file.name)
+            set_file_error('')
+          } catch {
+            set_file_name('')
+            set_file_error('Could not read this MIDI file.')
           }
         }
     }
@@ -93,38 +99,55 @@ export function MidiPlayer(props: MidiPlayerProps) {
       className='MidiPlayer'>
       <Input 
         id="InputFile"
-        type="file" 
+        type="file"
+        accept=".mid,.midi,audio/midi,audio/x-midi"
+        aria-label="Load MIDI file"
         onChange={on_file_change}/>
       <Label 
         className='UploadButton'
         dangerouslySetInnerHTML={{__html: strings.en.upload}}
         htmlFor="InputFile"/>
-      <Button
-        dangerouslySetInnerHTML={{__html: strings.en.download}}
-        className='DownloadButton'
-        onClick={on_download_tab}/>
-      <MidiPlayerInput 
+      <div className='MidiTransport' role='group' aria-label='MIDI playback controls'>
+        {
+          play_modes.map((mode: PlayMode, index: number) => (
+            <PlayModeButton
+              dangerouslySetInnerHTML={{__html: mode.inner_html}}
+              key={index}
+              aria-label={mode.name}
+              title={mode.name}
+              selected={(props.play_mode.get()?.name || '') === mode.name}
+              onClick={() => play_mode_o_click(mode)}/>
+          ))
+        }
+      </div>
+      <div className='MidiTimeline'>
+        <CurrentNoteInput
+          {...props}
+          aria-label='MIDI playback position'/>
+        <div className='MidiStepReadout'>
+          <span className='MidiStepLabel'>STEP</span>
+          <CurrentNoteInput
+            {...props}
+            type='number'/>
+        </div>
+      </div>
+      <MidiPlayerInput
         step={0.1}
         min={0}
         max={9}
         state={props.velocity}>
-        <Span>x</Span>
+        <Span>×</Span>
       </MidiPlayerInput>
-      <CurrentNoteInput
-        {...props}/>
-      <CurrentNoteInput
-        {...props}
-        type='number'
-        />
-      {
-        play_modes.map((mode: PlayMode, index: number) => (
-          <PlayModeButton
-            dangerouslySetInnerHTML={{__html: mode.inner_html}}
-            key={index}
-            selected={(props.play_mode.get()?.name || '') === mode.name}
-            onClick={() => play_mode_o_click(mode)}/>
-        ))
-      }
+      <Button
+        dangerouslySetInnerHTML={{__html: strings.en.download}}
+        className='DownloadButton'
+        onClick={on_download_tab}/>
+      {(file_name || file_error) && (
+        <div className='MidiFileInfo' aria-live='polite'>
+          {file_name && <Span className='MidiFileName' title={file_name}>{file_name}</Span>}
+          {file_error && <Span className='MidiFileError' role='alert'>{file_error}</Span>}
+        </div>
+      )}
   </Div>
   )
 }
