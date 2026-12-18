@@ -132,14 +132,14 @@ export function Piano(props: PianoProps) {
         held_key_label = held_key
     ) => {
         const voices: Array<() => void> = []
-        const release = audio_context.get()?.play(
+        const release = audio_context.play(
             Note.get_frequency(noteNumber),
             props,
             held_key !== undefined
         )
         if (release) voices.push(release)
         chord_intervals.forEach(interval => {
-            const chord_release = audio_context.get()?.play(
+            const chord_release = audio_context.play(
                 Note.get_frequency(noteNumber + interval),
                 props,
                 held_key !== undefined

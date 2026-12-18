@@ -11,13 +11,6 @@ type MidiNoteGuideProps = {
   on_targets_change: (targets: Map<number, string>) => void
 }
 
-type NoteGroup = {
-  time: number
-  first_index: number
-  notes: Note[]
-}
-
-const GROUP_WINDOW_MS = 80
 const VISIBLE_WINDOW_MS = 7000
 const STRIKE_POSITION = 10
 const MAX_VISIBLE_NOTES = 300
@@ -30,19 +23,6 @@ const note_names = [
 const get_note_color = (pitch: number) => (
   Note.get_color(Note.get_character(pitch).replace(/\d+$/, ''))
 )
-
-const group_notes = (notes: Note[]): NoteGroup[] => {
-  const groups: NoteGroup[] = []
-  notes.forEach((note, index) => {
-    const last_group = groups[groups.length - 1]
-    if (last_group && note.time - last_group.time <= GROUP_WINDOW_MS) {
-      last_group.notes.push(note)
-    } else {
-      groups.push({time: note.time, first_index: index, notes: [note]})
-    }
-  })
-  return groups
-}
 
 export function MidiNoteGuide({
   notes,
@@ -58,7 +38,6 @@ export function MidiNoteGuide({
     () => notes.filter(note => note.type === 'noteOn'),
     [notes]
   )
-  const groups = useMemo(() => group_notes(note_on_events), [note_on_events])
   const safe_index = Math.min(Math.max(current_index, 0), note_on_events.length)
   const current_note = note_on_events[safe_index]
   const anchor_time = current_note?.time || 0
@@ -112,38 +91,33 @@ export function MidiNoteGuide({
 
   useEffect(() => () => on_targets_change(new Map()), [on_targets_change])
 
-  const visible_groups = useMemo(() => {
-    const visible: NoteGroup[] = []
+  const visible_notes = useMemo(() => {
     let low = 0
-    let high = groups.length
+    let high = note_on_events.length
     const latest_time = anchor_time + VISIBLE_WINDOW_MS * speed
     while (low < high) {
       const middle = Math.floor((low + high) / 2)
-      if (groups[middle].first_index + groups[middle].notes.length <= safe_index) {
+      if (middle < safe_index || note_on_events[middle].time < anchor_time) {
         low = middle + 1
       }
       else high = middle
     }
-    for (let index = low; index < groups.length; index += 1) {
-      if (
-        groups[index].time > latest_time ||
-        visible.length >= 180 ||
-        safe_index >= note_on_events.length
-      ) break
-      visible.push(groups[index])
+    if (safe_index >= note_on_events.length) return []
+    const visible: Note[] = []
+    for (let index = low; index < note_on_events.length; index += 1) {
+      if (note_on_events[index].time > latest_time || visible.length >= MAX_VISIBLE_NOTES) break
+      visible.push(note_on_events[index])
     }
     return visible
-  }, [anchor_time, groups, note_on_events.length, safe_index, speed])
+  }, [anchor_time, note_on_events, safe_index, speed])
 
   useEffect(() => {
     const targets = new Map<number, string>()
-    visible_groups.forEach(group => {
-      group.notes.forEach(note => {
-        targets.set(note.noteNumber, get_note_color(note.noteNumber))
-      })
+    visible_notes.forEach(note => {
+      targets.set(note.noteNumber, get_note_color(note.noteNumber))
     })
     on_targets_change(targets)
-  }, [on_targets_change, visible_groups, upper])
+  }, [on_targets_change, visible_notes, upper])
 
   useEffect(() => {
     const track = track_ref.current
@@ -166,36 +140,29 @@ export function MidiNoteGuide({
     return () => cancelAnimationFrame(frame)
   }, [anchor_time, is_playing, speed, safe_index])
 
-  let rendered_notes = 0
   return (
     <div className='MidiNoteGuide' aria-label='MIDI note guide'>
       <div className='MidiNoteGuideTrack' ref={track_ref}>
         <div className='MidiNoteGuideStrike' aria-hidden='true'/>
         <div className='MidiNoteGuideNotes' ref={notes_layer_ref}>
-          {visible_groups.map((group, group_index) => {
-            if (rendered_notes >= MAX_VISIBLE_NOTES) return null
-            return group.notes.map((note, note_index) => {
-              rendered_notes += 1
-              if (rendered_notes > MAX_VISIBLE_NOTES) return null
-              const position = STRIKE_POSITION +
-                (group.time - anchor_time) / (VISIBLE_WINDOW_MS * speed) *
-                (100 - STRIKE_POSITION)
-              const color = get_note_color(note.noteNumber)
-              const style = {
-                left: `${position}%`,
-                '--note-color': color,
-                '--chord-offset': `${(note_index - (group.notes.length - 1) / 2) * 18}px`
-              } as CSSProperties
-              return (
-                <span
-                  key={`${group_index}-${note_index}-${note.noteNumber}`}
-                  className='MidiNoteGuideNote'
-                  style={style}
-                  title={Note.get_character(note.noteNumber)}>
-                  {note_names[note.noteNumber % 12]}
-                </span>
-              )
-            })
+          {visible_notes.map((note, note_index) => {
+            const position = STRIKE_POSITION +
+              (note.time - anchor_time) / (VISIBLE_WINDOW_MS * speed) *
+              (100 - STRIKE_POSITION)
+            const color = get_note_color(note.noteNumber)
+            const style = {
+              left: `${position}%`,
+              '--note-color': color
+            } as CSSProperties
+            return (
+              <span
+                key={`${note_index}-${note.time}-${note.noteNumber}`}
+                className='MidiNoteGuideNote'
+                style={style}
+                title={Note.get_character(note.noteNumber)}>
+                {note_names[note.noteNumber % 12]}
+              </span>
+            )
           })}
         </div>
       </div>

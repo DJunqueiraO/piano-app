@@ -53,7 +53,7 @@
   line-height: 1;
   white-space: nowrap;
   text-shadow: 0 1px var(--surface);
-  transform: translate(calc(-50% + var(--chord-offset)), -50%);
+  transform: translate(-50%, -50%);
 }
 
 .Piano .KeyButtonMidiTarget {
