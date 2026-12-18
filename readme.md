@@ -25,7 +25,7 @@ Os scripts compilam a interface React e empacotam o app e os ícones derivados d
 - Linux: execute `./build_linux.sh`. Requer Node.js/npm, Python com `venv`, PyInstaller (instalado pelo script), GTK 3 e WebKit2GTK 4.1. Em Ubuntu/Debian, instale `python3-gi`, `python3-gi-cairo`, `gir1.2-gtk-3.0` e `gir1.2-webkit2-4.1` antes de compilar.
 - Windows: execute `./build_windows.sh` em Git Bash, MSYS2 ou Cygwin no próprio Windows; cross-compilação a partir do Linux não é suportada. Requer Node.js/npm, Python e o runtime Microsoft Edge WebView2.
 
-O executável Linux será `build/PianoApp`; no Windows, `build/PianoApp.exe`. O GTK/WebKit2GTK no Linux e o runtime WebView2 no Windows são dependências do sistema e não são incorporados ao executável.
+O executável Linux será `build/Pyano`; no Windows, `build/Pyano.exe`. O GTK/WebKit2GTK no Linux e o runtime WebView2 no Windows são dependências do sistema e não são incorporados ao executável.
 
 ## Recursos
 

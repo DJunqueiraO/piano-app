@@ -4,7 +4,7 @@ set -euo pipefail
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="$PROJECT_DIR/build"
 PYTHON="${PYTHON:-python}"
-APP_NAME="PianoApp"
+APP_NAME="Pyano"
 OUTPUT="$BUILD_DIR/$APP_NAME.exe"
 
 case "$(uname -s)" in
