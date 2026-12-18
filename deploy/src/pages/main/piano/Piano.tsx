@@ -13,6 +13,11 @@ import { play_modes } from '../../../assets/Assets'
 
 export type PianoProps = KeyboardProps & GridProps
 
+const is_numpad_chord_key = (event: KeyboardEvent | React.KeyboardEvent) => (
+    /^Numpad[1-9]$/.test(event.code) &&
+    (event.getModifierState('NumLock') || /^[1-9]$/.test(event.key))
+)
+
 export function Piano(props: PianoProps) {
 
     const audio_context = useStateAsObject(new PianoAudioContext())
@@ -44,11 +49,7 @@ export function Piano(props: PianoProps) {
 
     const onKeyDown = function(event: React.KeyboardEvent<HTMLDivElement>) {
         event.preventDefault()
-        if (
-            is_keyboard_layout &&
-            event.getModifierState('NumLock') &&
-            /^Numpad[1-9]$/.test(event.code)
-        ) {
+        if (is_keyboard_layout && is_numpad_chord_key(event)) {
             return
         }
 
@@ -116,12 +117,11 @@ export function Piano(props: PianoProps) {
 
     useEffect(() => {
         const on_numpad_key_down = (event: KeyboardEvent) => {
-            const match = /^Numpad([1-9])$/.exec(event.code)
-            if (!is_keyboard_layout || !match || !event.getModifierState('NumLock')) return
+            if (!is_keyboard_layout || !is_numpad_chord_key(event)) return
             if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return
             event.preventDefault()
             if (event.repeat) return
-            const interval = Number(match[1])
+            const interval = Number(event.code.slice(-1))
             set_chord_intervals(current => (
                 current.includes(interval)
                     ? current.filter(value => value !== interval)
