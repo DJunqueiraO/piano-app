@@ -9,6 +9,9 @@ Isso pode ser feito utilizando o `react-scripts` para compilar o código diretam
 
 3. Adicionar suporte a temas. Dark e Light.
 
+
+
+
 4. Veja que a aplicação tem duas funções principais:
 - Ler um arquivo Midi e exibí-lo nas notas musicais dispostas no "braço" grid do instrumento.
 - O usuário pode "tocar" o teclado do computador, para isso o app utiliza a biblioteca `midi` para capturar os eventos de teclado e reproduzir os sons correspondentes, e isso é tudo mapeado em json de modo desacoplado, mantenha essa técnica.
@@ -26,7 +29,7 @@ Isso pode ser feito utilizando o `react-scripts` para compilar o código diretam
 - Guitar DGDGBD: Mesmo que Guitar mas em afinação diferente.
 
 Melhorias:
-- Todos os tipos de grid sã odesacoplados, isso deve ser mantido, mas pode ser melhorado, poderia haver uma segunda tela por exemplo, onde o usuário pode adicionar mais layouts de teclado, e pode adicioanr mais opções de afinação do violão.
+- Todos os tipos de grid são desacoplados, isso deve ser mantido, mas pode ser melhorado, poderia haver uma segunda tela por exemplo, onde o usuário pode adicionar mais layouts de teclado, e pode adicioanr mais opções de afinação do violão.
 
 - No modo Keyboard, acho que o teclado numérico pode ser removido como opção tocável, acho que seria interessante aplicar ao teclado numérico uma feature de acordes, funcionaria assim, o teclado numérico ainda apareceria no grid, porém, ao invés de servir para ser tocado, ele serviria para gerar acordes da seguinte forma, os botões 123456789 do teclado numérico, seriam toggle, de forma que se algum deles estivesse togle on por exemplo 5, a nota deveria ser tocada junto com a 5 nota meio tons a frente, ou seja, se o usuário pressionar a tecla 5 do teclado numérico, a nota correspondente seria tocada junto com a nota que está 5 meio tons acima dela. Isso permitiria ao usuário criar acordes de forma intuitiva e rápida toglando on combinações no teclado numérico.
 
@@ -34,6 +37,7 @@ Melhorias:
 
 - Deveria haver uma tela Help/Info, onde o usuário poderia acessar informações sobre como utilizar a aplicação, dicas de uso, atalhos de teclado, explicações sobre os diferentes tipos de grid e afinações, além de informações sobre como carregar arquivos Midi e utilizar o modo "Game". Essa tela poderia ser acessada através de um botão no menu principal da aplicação.
 
-- Poderia haver uma aha horizontal (piano) onde o usuário vê as teclas do teclado sendo acessas e apagadas mas com layout de teclado convencional, para visualização, assim como já faz com Guitar, que já mostra as notas num grid que é igual ao braço de violão real.
+- Poderia haver uma aba horizontal (piano) onde o usuário vê as teclas do teclado sendo acessas e apagadas mas com layout de teclado convencional, para visualização, assim como já faz com Guitar, que já mostra as notas num grid que é igual ao braço de violão real.
 
-- Por fim, seria interessante adicionar mais opções de instrumento, talvez com uma lib python, ou outra javascript, pois os sons de nota atuais ainda são muito simples, mas atenção, a ideia não é usar arquivos mp3 para cada nota por exemplo, mas sim algum codigo que programáticamente consegue mudar o tom das notas, senão prejudica a arquitetura da aplicação, ela nã odeve depender de vários arquivos de audio para ter os sons dela.
+
+- Seria interessante adicionar mais opções de instrumento, talvez com uma lib python, ou outra javascript, pois os sons de nota atuais ainda são muito simples, mas atenção, a ideia não é usar arquivos mp3 para cada nota por exemplo, mas sim algum codigo que programáticamente consegue mudar o tom das notas, senão prejudica a arquitetura da aplicação, ela nã odeve depender de vários arquivos de audio para ter os sons dela.

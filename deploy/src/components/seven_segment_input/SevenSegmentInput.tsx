@@ -40,7 +40,7 @@ export function SevenSegmentInput(props: SevenSegmentInputProps) {
   const value = props.state?.get() ?? props.value ?? ''
 
   return (
-    <div className='SevenSegmentInput'>
+    <div className={`SevenSegmentInput ${props.disabled ? 'SevenSegmentInputDisabled' : ''}`}>
       <span className='SevenSegmentReadout' aria-hidden='true'>
         {String(value).split('').map((character, index) => {
           if (character === '.') {

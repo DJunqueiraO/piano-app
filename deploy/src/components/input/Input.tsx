@@ -17,9 +17,9 @@ export function Input(props: InputProps) {
         if(props.onChange) props.onChange(event)
         let next: number | string
         if(`${props.type}` === 'number') {
-            next = parseInt(event.target.value)
-            const max = parseInt(`${props.max}`)
-            const min = parseInt(`${props.min}`)
+            next = parseFloat(event.target.value)
+            const max = parseFloat(`${props.max}`)
+            const min = parseFloat(`${props.min}`)
             if(next > max) next = max
             if(next < min) next = min
         } else {

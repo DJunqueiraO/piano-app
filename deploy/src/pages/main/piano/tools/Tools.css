@@ -74,6 +74,79 @@
   text-transform: uppercase;
 }
 
+.Tools .ToolSwitch {
+  position: relative;
+  min-height: 3.95rem;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .45rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  color: var(--muted);
+  background: var(--control);
+  cursor: pointer;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: .72rem;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.ToolSwitchLabel {
+  margin-right: auto;
+}
+
+.ToolSwitch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.ToolSwitchTrack {
+  position: relative;
+  width: 2rem;
+  height: 1.15rem;
+  flex: 0 0 2rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  transition: background-color .15s ease, border-color .15s ease;
+}
+
+.ToolSwitchTrack::after {
+  position: absolute;
+  top: .15rem;
+  left: .15rem;
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+  background: var(--muted);
+  content: '';
+  transition: transform .15s ease, background-color .15s ease;
+}
+
+.ToolSwitch input:checked + .ToolSwitchTrack {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+}
+
+.ToolSwitch input:checked + .ToolSwitchTrack::after {
+  transform: translateX(.8rem);
+  background: white;
+}
+
+.ToolSwitch input:focus-visible + .ToolSwitchTrack {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ToolSwitchState {
+  min-width: 1.7rem;
+  color: var(--text);
+  font-size: .65rem;
+}
+
 .Tools .ToolInput > .Span {
   margin: 0;
   color: var(--muted);
@@ -87,6 +160,11 @@
 
 .Tools .SevenSegmentInput {
   width: 100%;
+}
+
+.Tools .ToolInput .SevenSegmentInputField:disabled {
+  opacity: .48;
+  cursor: not-allowed;
 }
 
 .Tools .Tools-GridLine {

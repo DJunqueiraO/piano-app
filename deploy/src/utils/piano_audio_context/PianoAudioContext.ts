@@ -3,6 +3,23 @@ import { Keyboards } from '../../keyboards/Keyboards'
 import { instruments } from '../../assets/Assets'
 import { AnimateKeyButton, ClearButtons, LocalStorage } from '../../utils/Utils'
 
+type SynthesizedInstrument = {
+    name?: string
+    value?: {
+        real: number[]
+        imag: number[]
+    }
+    synthesis?: {
+        defaultDuration: number
+        partials: number[]
+        attack: number
+        decay: number
+        sustain: number
+        release: number
+        filter: number
+    }
+}
+
 export type WaitProps = {
     props: KeyboardProps,
     muted?: boolean,
@@ -247,12 +264,27 @@ export class PianoAudioContext {
         props: KeyboardProps
     ) => {
         if (this.audio_context) {
+            const instrumentObject = (
+                instruments[props.instrument.get() ?? 0] || {}
+            ) as SynthesizedInstrument
+            const noteDuration = props.sustain.get()
+                ? Math.max(props.duration.get() || 0, 0.05)
+                : instrumentObject.synthesis?.defaultDuration ?? 0.4
+            if (instrumentObject.synthesis) {
+                this.play_synthesized(
+                    frequency,
+                    props,
+                    instrumentObject.synthesis,
+                    noteDuration
+                )
+                return
+            }
+
             const oscillator = this.audio_context.createOscillator()
-            const instrumentObject = instruments[props.instrument.get() || 0] || {}
             if (oscillator) {
                 if (!instrumentObject.value) {
-                    oscillator.type = instrumentObject.name as OscillatorType;
-                    } else {
+                    oscillator.type = instrumentObject.name as OscillatorType
+                } else {
                     const customWave = this.audio_context?.createPeriodicWave(
                         instrumentObject.value.real,
                         instrumentObject.value.imag
@@ -272,19 +304,74 @@ export class PianoAudioContext {
                 )
                 gainNode.gain.exponentialRampToValueAtTime(
                     0.0001,
-                    this.audio_context.currentTime + (
-                        props.duration.get() || 0
-                    )
+                    this.audio_context.currentTime + noteDuration
                 )
                 oscillator.connect(gainNode)
                 gainNode.connect(this.audio_context.destination)
                 oscillator.start()
                 oscillator.stop(
-                    this.audio_context.currentTime + (
-                        props.duration.get() || 0
-                    )
+                    this.audio_context.currentTime + noteDuration
                 )
             }
         }
+    }
+
+    play_synthesized = (
+        frequency: number,
+        props: KeyboardProps,
+        instrument: NonNullable<SynthesizedInstrument['synthesis']>,
+        noteDuration: number
+    ) => {
+        const context = this.audio_context
+        const now = context.currentTime
+        const duration = noteDuration
+        const end = now + duration
+        const peak = Math.max((props.volume.get() || 0) / 100, 0.0001)
+        const attack = Math.min(instrument.attack, duration * 0.25)
+        const release = Math.min(instrument.release, duration * 0.25)
+        const decay = Math.min(instrument.decay, Math.max(duration - attack - release, 0) * 0.5)
+        const attackEnd = now + Math.max(attack, 0.001)
+        const decayEnd = attackEnd + Math.max(decay, 0.001)
+        const releaseTime = Math.max(decayEnd, end - release)
+
+        const filter = context.createBiquadFilter()
+        filter.type = 'lowpass'
+        filter.frequency.setValueAtTime(
+            Math.min(instrument.filter, context.sampleRate / 2),
+            now
+        )
+
+        const envelope = context.createGain()
+        envelope.gain.setValueAtTime(0.0001, now)
+        envelope.gain.linearRampToValueAtTime(peak, attackEnd)
+        envelope.gain.exponentialRampToValueAtTime(
+            Math.max(peak * instrument.sustain, 0.0001),
+            decayEnd
+        )
+        envelope.gain.setValueAtTime(
+            Math.max(peak * instrument.sustain, 0.0001),
+            releaseTime
+        )
+        envelope.gain.exponentialRampToValueAtTime(0.0001, end)
+
+        filter.connect(envelope)
+        envelope.connect(context.destination)
+
+        const partials = instrument.partials
+        const totalWeight = partials.reduce((sum, weight) => sum + Math.abs(weight), 0) || 1
+        partials.forEach((weight, index) => {
+            const partialFrequency = frequency * (index + 1)
+            if (weight === 0 || partialFrequency >= context.sampleRate / 2) return
+
+            const oscillator = context.createOscillator()
+            const partialGain = context.createGain()
+            oscillator.type = 'sine'
+            oscillator.frequency.setValueAtTime(partialFrequency, now)
+            partialGain.gain.setValueAtTime(Math.abs(weight) / totalWeight, now)
+            oscillator.connect(partialGain)
+            partialGain.connect(filter)
+            oscillator.start(now)
+            oscillator.stop(end + 0.01)
+        })
     }
 }

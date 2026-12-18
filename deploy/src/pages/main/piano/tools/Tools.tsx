@@ -36,12 +36,31 @@ export function Tools(props: ToolsProps) {
                     state={props.volume}>
                     {strings.en.volume}: 
                 </ToolInput>
+                <label className='Tool ToolSwitch'>
+                    <span className='ToolSwitchLabel'>Sustain</span>
+                    <input
+                        type='checkbox'
+                        role='switch'
+                        checked={props.sustain.get()}
+                        onChange={event => props.sustain.set(event.target.checked)}
+                        aria-label='Sustain'/>
+                    <span className='ToolSwitchTrack' aria-hidden='true'/>
+                    <span className='ToolSwitchState'>
+                        {props.sustain.get() ? 'On' : 'Off'}
+                    </span>
+                </label>
                 <ToolInput 
                     style={{marginLeft: '.5em'}}
                     className='Tool'
-                    input_props={{min: 0}}
+                    input_props={{
+                        min: 0.1,
+                        max: 30,
+                        step: 0.1,
+                        disabled: !props.sustain.get(),
+                        'aria-label': 'Sustain duration in seconds'
+                    }}
                     state={props.duration}>
-                    {strings.en.duration}: 
+                    {strings.en.duration} (s):
                 </ToolInput>
                 <ToolsDivSelect
                     {...props}
