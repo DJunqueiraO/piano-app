@@ -11,9 +11,45 @@
 }
 
 .Piano .KeyButton.GuitarArmFletMarker {
-  color: #28231f;
+  position: relative;
+}
+
+.Piano .KeyButton.GuitarArmFletMarker::after {
+  position: absolute;
+  z-index: 1;
+  content: '';
+  pointer-events: none;
+}
+
+.Piano .KeyButton.GuitarArmFletMarkerLower::after,
+.Piano .KeyButton.GuitarArmFletMarkerUpper::after {
+  left: 50%;
+  width: min(1.15rem, 84%);
+  height: min(.6rem, 38%);
+  transform: translateX(-50%);
+}
+
+.Piano .KeyButton.GuitarArmFletMarkerLower::after {
+  bottom: 0;
+  border-radius: 999px 999px 0 0;
   background-color: #f5f5f2;
-  border-color: #c9c7c1;
+}
+
+.Piano .KeyButton.GuitarArmFletMarkerUpper::after {
+  top: 0;
+  border-radius: 0 0 999px 999px;
+  background-color: #f5f5f2;
+}
+
+.Piano .KeyButton.GuitarArmFletMarkerDot::after {
+  top: 50%;
+  left: 50%;
+  width: min(0.5rem, 82%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+
+  outline: 0.5rem solid #f5f5f2;
 }
 
 .Piano .KeyButton.GuitarArm:hover {
