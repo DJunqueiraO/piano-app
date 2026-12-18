@@ -5,12 +5,13 @@ import {
 import { KeyButton, Grid, KeyButtonProps, GridProps } from '../../../components/Components'
 import './Piano.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Note, KeyboardProps } from '../../../models/Models'
+import { Note, KeyboardProps, PlayMode } from '../../../models/Models'
 import { PianoAudioContext } from '../../../utils/piano_audio_context/PianoAudioContext'
 import { Keyboards } from '../../../keyboards/Keyboards'
 
 export type PianoProps = KeyboardProps & GridProps & {
     player_muted?: {get: () => boolean | undefined}
+    game_mode?: boolean
 }
 
 const is_numpad_chord_key = (event: KeyboardEvent | React.KeyboardEvent) => (
@@ -39,6 +40,7 @@ export function Piano(props: PianoProps) {
         code: string
         key: string
     }>())
+    const pressed_game_notes = useRef(new Map<string, number>())
     const selected_keyboard = props.keyboard.get() || ''
     const is_keyboard_layout = selected_keyboard.startsWith('Keyboard')
 
@@ -54,7 +56,10 @@ export function Piano(props: PianoProps) {
             )
         } 
         if(mode === 'pause' || mode === 'next' || mode === 'back') {
-            audio_context.wait({props: current_props})
+            audio_context.wait({
+                props: current_props,
+                muted: Boolean(current_props.player_muted?.get())
+            })
         }
         if(mode === 'mute') {
             audio_context.wait(
@@ -65,6 +70,37 @@ export function Piano(props: PianoProps) {
             )
         }
     }, [audio_context])
+
+    const try_advance_game_step = (pressed_pitches: Iterable<number>) => {
+        const play_mode = props.play_mode.get()
+        if (!props.game_mode || play_mode?.name !== 'pause') return
+
+        const note_on_events = props.play_notes?.get()
+            ?.filter(note => note.type === 'noteOn') || []
+        const current_index = PianoAudioContext.get_current_note()
+        const current_note = note_on_events[current_index]
+        if (!current_note) return
+
+        const expected_pitches = new Set<number>()
+        let next_index = current_index
+        while (
+            next_index < note_on_events.length &&
+            note_on_events[next_index].time === current_note.time
+        ) {
+            expected_pitches.add(note_on_events[next_index].noteNumber)
+            next_index += 1
+        }
+
+        const pressed = new Set(pressed_pitches)
+        if (![...expected_pitches].every(pitch => pressed.has(pitch))) return
+
+        PianoAudioContext.set_current_note(next_index)
+        ClearButtons({keyboard: props.keyboard.get()})
+        props.play_mode.set(new PlayMode({
+            ...play_mode,
+            current_note: next_index
+        }))
+    }
 
     const onKeyDown = function(event: KeyboardEvent) {
         if (blocks_piano_keyboard(event.target, event.code)) return
@@ -86,6 +122,14 @@ export function Piano(props: PianoProps) {
             const upper = (props.upper.get() || 0) + (event.altKey? 12 : 0)
             const note = notes[event.code] || notes[event.key]
             const frequency = parseInt(note) + upper
+            if (Number.isFinite(frequency)) {
+                const key_id = event.code || event.key
+                const is_new_press = !pressed_game_notes.current.has(key_id)
+                pressed_game_notes.current.set(key_id, frequency)
+                if (is_new_press && !event.repeat) {
+                    try_advance_game_step(pressed_game_notes.current.values())
+                }
+            }
             key_button_on_click(
                 frequency,
                 props.hold.get() ? event.code : undefined,
@@ -142,6 +186,7 @@ export function Piano(props: PianoProps) {
 
     const release_all_held_notes = () => {
         Array.from(held_notes.current.keys()).forEach(release_held_note)
+        pressed_game_notes.current.clear()
     }
 
     const playback_mode_name = props.play_mode.get()?.name
@@ -182,7 +227,11 @@ export function Piano(props: PianoProps) {
     })
 
     useEffect(() => {
-        const on_key_up = (event: KeyboardEvent) => release_held_note(event.code || event.key)
+        const on_key_up = (event: KeyboardEvent) => {
+            const key = event.code || event.key
+            pressed_game_notes.current.delete(key)
+            release_held_note(key)
+        }
         document.addEventListener('keyup', on_key_up)
         window.addEventListener('blur', release_all_held_notes)
         return () => {
@@ -246,6 +295,7 @@ export function Piano(props: PianoProps) {
                                         onClick={
                                             (event) => {
                                                 if (props.hold.get() && event.detail > 0) return
+                                                try_advance_game_step([noteTone])
                                                 key_button_on_click(noteTone)
                                             }
                                         }
@@ -253,14 +303,20 @@ export function Piano(props: PianoProps) {
                                             if (!props.hold.get()) return
                                             event.preventDefault()
                                             const held_key = `pointer:${event.pointerId}:${rowIndex}:${index}`
+                                            pressed_game_notes.current.set(held_key, noteTone)
+                                            try_advance_game_step(pressed_game_notes.current.values())
                                             event.currentTarget.setPointerCapture(event.pointerId)
                                             key_button_on_click(noteTone, held_key)
                                         }}
                                         onPointerUp={event => {
-                                            release_held_note(`pointer:${event.pointerId}:${rowIndex}:${index}`)
+                                            const held_key = `pointer:${event.pointerId}:${rowIndex}:${index}`
+                                            pressed_game_notes.current.delete(held_key)
+                                            release_held_note(held_key)
                                         }}
                                         onPointerCancel={event => {
-                                            release_held_note(`pointer:${event.pointerId}:${rowIndex}:${index}`)
+                                            const held_key = `pointer:${event.pointerId}:${rowIndex}:${index}`
+                                            pressed_game_notes.current.delete(held_key)
+                                            release_held_note(held_key)
                                         }}/>
                                 )
                             }
